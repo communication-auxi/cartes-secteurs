@@ -70,6 +70,11 @@ def trouver_personne(gens, prenom, role=None):
     raise ValueError(f'« {prenom} » introuvable. Prénoms connus : {connus}.')
 
 
+def note_saisie(saisi, trouve):
+    """Signale dans le message du robot qu'un prénom mal orthographié a été reconnu."""
+    return '' if cle(saisi) == cle(trouve) else f' (prénom saisi : « {saisi.strip()} »)'
+
+
 def cle_commune(nom):
     n = cle(re.sub(r'\(\s*\d+\s*\)|\b\d{5}\b', ' ', nom))
     return ' '.join(ABREVIATIONS.get(m, m) for m in n.split())
@@ -103,7 +108,7 @@ def appliquer(demande, modifs_communes):
             raise ValueError('aucune photo jointe.')
         prenom = donnees.texte(p['properties']['Prénom'])
         maj_page(p['id'], bloc_photo(prenom))
-        return f'Photo de {prenom} remplacée.'
+        return f'Photo de {prenom} remplacée' + note_saisie(d.get('Personne concernée', ''), prenom) + '.'
 
     if type_ == 'Modifier un téléphone ou un e-mail':
         p = trouver_personne(gens, d.get('Personne concernée', ''))
@@ -118,7 +123,7 @@ def appliquer(demande, modifs_communes):
         if not props:
             raise ValueError('ni téléphone ni e-mail renseigné.')
         maj_page(p['id'], props)
-        return f'{prenom} : ' + ' et '.join(faits) + '.'
+        return f'{prenom} : ' + ' et '.join(faits) + note_saisie(d.get('Personne concernée', ''), prenom) + '.'
 
     if type_ == 'Remplacer une responsable de secteur':
         p = trouver_personne(gens, d.get('Personne concernée', ''), role='Responsable de secteur')
@@ -133,7 +138,8 @@ def appliquer(demande, modifs_communes):
                  'Photo': {'files': []}, 'Autorisation photo signée': {'checkbox': False}, "Date de l'autorisation": {'date': None}}
         props.update(bloc_photo(nouveau))   # vérifie la photo avant toute modification
         maj_page(p['id'], props)
-        return f'{nouveau} remplace {ancien} sur le même secteur.' + ('' if photos else ' Sans photo : initiale affichée.')
+        return (f'{nouveau} remplace {ancien} sur le même secteur' + note_saisie(d.get('Personne concernée', ''), ancien) + '.'
+                + ('' if photos else ' Sans photo : initiale affichée.'))
 
     if type_ == 'Réattribuer des communes':
         cible = d.get('Nouvelle responsable', '').strip()
