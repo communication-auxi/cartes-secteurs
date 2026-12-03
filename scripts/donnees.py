@@ -11,6 +11,12 @@ from pathlib import Path
 import requests
 from PIL import Image, ImageOps
 
+try:  # photos d'iPhone (HEIC) envoyées depuis le formulaire
+    from pillow_heif import register_heif_opener
+    register_heif_opener()
+except ImportError:
+    pass
+
 RACINE = Path(__file__).resolve().parent.parent
 CONFIG = json.loads((RACINE / 'site.json').read_text(encoding='utf-8'))
 NOTION = 'https://api.notion.com/v1'
@@ -106,7 +112,7 @@ def personnes(slug, dossier_photos):
                           'role': 'contact' if p.get('Rôle') == 'Contact' else 'rs',
                           'secteur': p.get('Secteur', ''), 'fonction': p.get('Fonction', '') or 'Responsable de secteur',
                           'titre': p.get('Titre du contact', ''), 'ordre': p.get('Ordre') or 99,
-                          'tel': p.get('Téléphone', ''), 'mail': p.get('E-mail', ''),
+                          'tel': format_tel(p.get('Téléphone', '')), 'mail': (p.get('E-mail', '') or '').lower(),
                           'masquer_tel': p.get('Masquer le téléphone', False),
                           'autorisation': p.get('Autorisation photo signée', False), 'source_photo': urls[0] if urls else None})
     else:
@@ -136,3 +142,17 @@ def cle(texte_libre):
     t = unicodedata.normalize('NFD', str(texte_libre).lower())
     t = ''.join(c for c in t if unicodedata.category(c) != 'Mn')
     return re.sub(r'[^a-z0-9]+', ' ', t).strip()
+
+
+def format_tel(t):
+    """Numéro français lisible : « +33 6 12 34 56 78 » ou « 0612345678 » -> « 06 12 34 56 78 ».
+    Un numéro étranger ou incomplet est rendu tel quel."""
+    t = str(t or '').strip()
+    chiffres = re.sub(r'\D', '', t)
+    if chiffres.startswith('0033'):
+        chiffres = chiffres[2:]
+    if chiffres.startswith('33') and len(chiffres) == 11:
+        chiffres = '0' + chiffres[2:]
+    if len(chiffres) == 10 and chiffres.startswith('0'):
+        return ' '.join(chiffres[i:i + 2] for i in range(0, 10, 2))
+    return t

@@ -11,6 +11,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: write           # pour garder la tâche planifiée active (voir la dernière étape)
 
 concurrency:
   group: cartes
@@ -19,6 +20,7 @@ concurrency:
 jobs:
   publier:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deploiement.outputs.page_url }}
@@ -50,6 +52,7 @@ jobs:
           python -m playwright install --with-deps chromium
 
       - name: Appliquer les demandes des agences
+        id: demandes
         if: steps.config.outputs.ok == 'true'
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
@@ -61,7 +64,13 @@ jobs:
           git config user.name "Robot des cartes"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add agences
-          git diff --cached --quiet || (git commit -m "Communes mises à jour à la demande d'une agence" && git push)
+          if ! git diff --cached --quiet; then
+            git commit -m "Communes mises à jour à la demande d'une agence"
+            for essai in 1 2 3; do
+              git pull --rebase --quiet origin main && git push && break
+              sleep 5
+            done
+          fi
 
       - name: Construire les pages web et les PDF
         if: steps.config.outputs.ok == 'true'
@@ -80,3 +89,19 @@ jobs:
       - id: deploiement
         if: steps.config.outputs.ok == 'true'
         uses: actions/deploy-pages@v4
+
+      # GitHub met en pause les tâches planifiées d'un dépôt public sans activité depuis 60 jours.
+      # Réactiver la tâche à chaque passage remet ce compteur à zéro, sans commit inutile.
+      - name: Garder la mise à jour automatique active
+        if: always() && github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/mise-a-jour.yml/enable"
+
+      # Échec volontaire : GitHub envoie alors un e-mail au compte du dépôt.
+      - name: Alerter si une demande n'a pas pu être appliquée
+        if: steps.demandes.outputs.erreurs != '' && steps.demandes.outputs.erreurs != '0'
+        run: |
+          echo "::error::${{ steps.demandes.outputs.erreurs }} demande(s) en erreur : voir la colonne « Message du robot » dans la base Notion « Demandes de mise à jour ». La carte a quand même été publiée avec les autres changements."
+          exit 1

@@ -6,6 +6,7 @@ tout vient du fichier agence.json et du fond de carte geo/<departement>.json.
 """
 import asyncio, datetime, html, io, json, math, os, shutil, sys, unicodedata
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import segno
 
@@ -17,7 +18,7 @@ PUBLIC = RACINE / 'public'
 MODELES = RACINE / 'modeles'
 CONFIG = json.loads((RACINE / 'site.json').read_text(encoding='utf-8'))
 BASE_URL = os.environ.get('BASE_URL', CONFIG['base_url']).rstrip('/')
-DATE_MAJ = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=1))).strftime('%d/%m/%Y')
+DATE_MAJ = datetime.datetime.now(ZoneInfo('Europe/Paris')).strftime('%d/%m/%Y')
 
 D = "font-family: 'League Spartan', 'Arial Narrow', sans-serif; font-weight: 800"
 OMBRE = 'box-shadow: 0 1px 2px rgba(26,26,26,.04), 0 8px 24px rgba(26,26,26,.06)'
@@ -118,6 +119,11 @@ def page1(ag, geo, url):
             x = 48 if cote == 'g' else 1123 - 48 - W
             ax, ay = (x + W, top + Hc / 2) if cote == 'g' else (x, top + Hc / 2)
             pts = [P(c['x'], c['y']) for c in t['communes']]
+            if len(pts) > 4:   # ignore les communes isolées : le trait vise le cœur du secteur
+                cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+                dist = sorted((p[0] - cx) ** 2 + (p[1] - cy) ** 2 for p in pts)
+                seuil = dist[int(len(dist) * 0.7)]
+                pts = [p for p in pts if (p[0] - cx) ** 2 + (p[1] - cy) ** 2 <= seuil]
             bx, by = min(pts, key=lambda p: (p[0] - ax) ** 2 + (p[1] - ay) ** 2) if pts else (ax, ay)
             col = t['couleur']
             traits += (f'<line x1="{ax:.0f}" y1="{ay:.0f}" x2="{bx:.0f}" y2="{by:.0f}" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>'
@@ -162,10 +168,13 @@ def page1(ag, geo, url):
 
 
 # ---------------------------------------------------------------- PDF page 2
-def bloc_coord(val, defaut):
+def bloc_coord(val, repli=''):
+    """Coordonnée directe ; à défaut, le standard de l'agence (jamais de mention « à compléter » sur un support public)."""
     if val:
         return f'<p style="margin: 0; font-size: 15px; font-weight: 600; color: #c33c17">{e(val)}</p>'
-    return f'<p style="margin: 0; font-size: 15px; color: #767676; border: 1px dashed #d8d3cc; border-radius: 8px; padding: 4px 6px">{defaut}</p>'
+    if repli:
+        return f'<p style="margin: 0; font-size: 15px; color: #4a4a4a">Standard : <b style="font-weight: 600; color: #c33c17">{e(repli)}</b></p>'
+    return ''
 
 
 def page2(ag):
@@ -182,7 +191,7 @@ def page2(ag):
                        f'<p style="margin: 12px 0 0; display: flex; align-items: center; gap: 8px; font-size: 15px; color: #4a4a4a"><span style="width: 16px; height: 16px; border-radius: 5px; background: {t["couleur"]}; display: inline-block"></span>{len(t["communes"])} communes</p>'
                        f'{duo}<div style="height: 16px; flex: none"></div>'
                        f'<div style="width: 100%; border-top: 1px solid #e8e4dd; margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">'
-                       f'{bloc_coord(p.get("tel"), "Tél. à compléter")}{bloc_coord(p.get("mail"), "E-mail à compléter")}</div></div>')
+                       f'{bloc_coord(p.get("tel"), ag["agence"]["tel"])}{bloc_coord(p.get("mail"), ag["agence"].get("mail", ""))}</div></div>')
     n = sum(len(t['personnes']) for t in ag['secteurs'])
     contacts = ''
     for i, c in enumerate(ag.get('contacts', [])):
@@ -316,6 +325,9 @@ def main():
     if (PUBLIC / 'brand').exists():
         shutil.rmtree(PUBLIC / 'brand')
     shutil.copytree(MODELES / 'brand', PUBLIC / 'brand')
+    if (PUBLIC / 'fonts').exists():
+        shutil.rmtree(PUBLIC / 'fonts')
+    shutil.copytree(MODELES / 'fonts', PUBLIC / 'fonts')
     (PUBLIC / '.nojekyll').write_text('')
     (PUBLIC / 'index.html').write_text(
         '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
