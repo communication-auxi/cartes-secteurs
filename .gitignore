@@ -1,0 +1,5 @@
+public/
+build/
+__pycache__/
+*.local.json
+photos.local/

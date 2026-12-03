@@ -1,0 +1,82 @@
+name: Mise à jour des cartes
+
+on:
+  schedule:
+    - cron: '7 * * * *'   # toutes les heures
+  workflow_dispatch:       # bouton « Run workflow » pour forcer une mise à jour
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: cartes
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier la configuration
+        id: config
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: |
+          if [ -z "$NOTION_TOKEN" ]; then
+            echo "::warning::Secret NOTION_TOKEN absent : rien n'est publié tant qu'il n'est pas ajouté (Settings > Secrets and variables > Actions)."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-python@v5
+        if: steps.config.outputs.ok == 'true'
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Installer les outils
+        if: steps.config.outputs.ok == 'true'
+        run: |
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Appliquer les demandes des agences
+        if: steps.config.outputs.ok == 'true'
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: python scripts/appliquer_demandes.py
+
+      - name: Enregistrer les communes modifiées
+        if: steps.config.outputs.ok == 'true'
+        run: |
+          git config user.name "Robot des cartes"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add agences
+          git diff --cached --quiet || (git commit -m "Communes mises à jour à la demande d'une agence" && git push)
+
+      - name: Construire les pages web et les PDF
+        if: steps.config.outputs.ok == 'true'
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: python scripts/construire.py
+
+      - uses: actions/configure-pages@v5
+        if: steps.config.outputs.ok == 'true'
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.config.outputs.ok == 'true'
+        with:
+          path: public
+
+      - id: deploiement
+        if: steps.config.outputs.ok == 'true'
+        uses: actions/deploy-pages@v4

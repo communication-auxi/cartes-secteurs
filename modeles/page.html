@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITRE}}</title>
+<meta name="description" content="{{ACCROCHE_WEB}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700;800&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clair, chaleureux, pratique : un outil de travail pour les partenaires (évaluatrices, assistantes sociales).
+   IDEA: la carte des secteurs affichée au mur de l'agence, devenue cliquable.
+   PICTURE: la carte du département, communes colorées par responsable de secteur, avec la fiche à côté.
+   COLOUR and TYPE: charte Réseau AUXI'life (design system) : blanc et crème, bleu ardoise, orange ; League Spartan 800 + Assistant.
+   LAYOUT: logo et recherche en tête, carte et fiche côte à côte sur fond crème, l'équipe, le contact administratif, pied de page bleu. */
+:root{color-scheme:light;
+--orange:#e84e24;--orange-100:#fbeae4;--orange-300:#f3a186;--accent:#c33c17;
+--blue:#3d6379;--blue-100:#e7edf1;--blue-300:#8fa9b8;--blue-700:#2b4859;
+--cream:#f4efe8;--white:#fff;--ink:#1a1a1a;--muted:#4a4a4a;--legal:#767676;--g300:#d8d3cc;--g200:#e8e4dd;
+--off:#f4efe8;
+--shadow:0 1px 2px rgba(26,26,26,.04),0 8px 24px rgba(26,26,26,.06);
+--display:"League Spartan","Arial Narrow",sans-serif;--text:Assistant,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--white);color:var(--ink);font:17px/1.6 var(--text);overflow-x:clip}
+h1,h2,h3{font-family:var(--display);color:var(--blue);margin:0;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:52px;font-weight:800}h2{font-size:38px;font-weight:800}h3{font-size:24px;font-weight:700;line-height:1.2}
+p{margin:0}
+a{color:var(--accent)}a:hover{color:var(--orange)}
+:focus-visible{outline:none;box-shadow:0 0 0 3px var(--orange-300);border-radius:8px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.sec{padding:64px 0}
+.alt{background:var(--cream)}
+.kicker{font:700 15px/1.4 var(--text);letter-spacing:.02em;color:var(--accent);margin-bottom:12px}
+.chapo{font-size:20px;color:var(--muted);margin-top:16px;max-width:60ch}
+/* En-tête */
+.top{padding:24px 0 48px}
+.brand{display:flex;align-items:center;gap:16px;margin-bottom:40px}.logo{display:block;height:48px;width:auto}
+.sig{padding-left:16px;border-left:1px solid var(--g300);font-size:14px;font-weight:600;line-height:1.35;color:var(--blue);white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:end}
+.search{position:relative}
+.search label{display:block;font-weight:700;margin-bottom:8px}
+.search input{width:100%;font:inherit;font-size:17px;padding:12px 18px;min-height:52px;border:1px solid var(--g300);border-radius:12px;background:var(--white);color:var(--ink)}
+.search input::placeholder{color:var(--legal)}
+#sug{list-style:none;margin:6px 0 0;padding:6px;position:absolute;left:0;right:0;z-index:5;background:var(--white);border:1px solid var(--g200);border-radius:12px;box-shadow:var(--shadow)}
+#sug:empty{display:none}
+#sug button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border-radius:8px;cursor:pointer;min-height:44px;align-items:center}
+#sug button[aria-selected=true],#sug button:hover{background:var(--cream)}
+#sug small{color:var(--muted);white-space:nowrap;font-size:14px}
+/* Carte et fiche */
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:32px;align-items:start}
+.map{position:relative;background:var(--white);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.stage{position:relative}
+.map svg{display:block;width:100%;height:auto}
+.map path.c{stroke:#fff;stroke-width:.9;cursor:pointer;transition:opacity .2s}
+.map path.c:hover{filter:brightness(1.07)}
+.map path.sel{stroke:#fff;stroke-width:4}
+.map path.sel.out{stroke:var(--blue);stroke-width:3}
+.map svg.focus path.c:not(.on){opacity:.25}
+.pin{position:absolute;transform:translate(-50%,-50%);background:#fff;color:var(--ink);font:600 13px/1.2 var(--text);padding:3px 10px;border-radius:50px;border:1px solid var(--g300);white-space:nowrap;pointer-events:none}
+.pin.end{transform:translate(-100%,-50%)}
+#tip{position:absolute;pointer-events:none;background:var(--blue-700);color:#fff;font-size:14px;padding:5px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-130%);opacity:0;transition:opacity .12s}
+.loading{padding:80px 0;text-align:center;color:var(--muted)}
+.panel{background:var(--white);border-radius:12px;padding:28px;box-shadow:var(--shadow);position:sticky;top:16px}
+.panel .cp{color:var(--muted);margin-top:6px}
+.lbl{margin-top:24px;font-weight:700}
+.who{display:flex;align-items:flex-start;gap:16px;margin-top:16px}
+.who img,.who .ini{width:120px;height:120px;border-radius:50%;object-fit:cover;flex:none;border:5px solid var(--c)}
+.who strong{display:block;font:700 24px/1.2 var(--display);color:var(--blue)}
+.who .role{color:var(--muted)}
+.co{display:flex;flex-direction:column;gap:6px;margin-top:8px;align-items:flex-start}
+.co a{font-weight:600;overflow-wrap:anywhere}
+.todo{display:inline-block;font-size:14px;color:var(--legal);border:1px dashed var(--g300);border-radius:8px;padding:1px 10px}
+.agence{margin-top:24px;padding-top:24px;border-top:1px solid var(--g200)}
+.agence .t{font-weight:700}
+.tel{font:700 24px/1.3 var(--display);color:var(--blue);text-decoration:none;white-space:nowrap}
+.note{margin-top:16px;color:var(--muted)}
+.legend{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:4px}
+.legend button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;border-radius:12px;cursor:pointer;min-height:48px}
+.legend button:hover,.legend button[aria-pressed=true]{background:var(--cream)}
+.sw{width:22px;height:22px;border-radius:6px;background:var(--c);flex:none}
+.sw.off{border:1px solid var(--g300)}
+.legend .n{margin-left:auto;color:var(--muted);white-space:nowrap;font-size:14px}
+.link{all:unset;margin-top:16px;color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+/* Équipe */
+.head{display:flex;align-items:center;gap:16px}
+.head img{height:40px;width:auto;flex:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;margin-top:32px}
+.card{background:var(--white);border:1px solid var(--g200);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow)}
+.person{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.person img,.person .ini{width:136px;height:136px;border-radius:50%;object-fit:cover;border:6px solid var(--c);flex:none}
+.person .nm{font:800 24px/1.15 var(--display);color:var(--blue)}
+.person .role{font-size:14px;color:var(--muted)}
+.meta{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin-top:auto}
+.pillbtn{all:unset;box-sizing:border-box;border:1px solid var(--blue);border-radius:50px;padding:10px 20px;font:700 16px var(--text);color:var(--blue);cursor:pointer;text-align:center;min-height:44px}
+.pillbtn:hover{background:var(--blue-100)}
+.dl{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:10px;margin-top:24px;background:#c33c17;color:#fff;border-radius:50px;padding:12px 24px;font:700 17px var(--text);cursor:pointer;min-height:48px}
+.dl:hover{background:#a8330f}.dl:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.dl[disabled]{opacity:.7;cursor:progress}.dl svg{width:20px;height:20px;flex:none}
+.dlmsg{display:block;margin-top:8px;font-size:15px;color:var(--muted);min-height:1.2em}
+details summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:44px;display:flex;align-items:center}
+details ul{margin:4px 0 0;padding:0 0 0 18px;columns:2;column-gap:20px;font-size:15px}
+/* Contact */
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;margin-top:32px}
+.contact .card{flex-direction:row;align-items:center;gap:20px}
+.contact img,.contact .ini{width:120px;height:120px;border-radius:50%;object-fit:cover;flex:none}
+footer{background:var(--blue-700);color:#fff;padding:40px 0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+footer img{height:40px;width:auto}
+.ini{display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:var(--cream);color:var(--blue);font:800 44px/1 var(--display)}
+footer p{font-size:14px;opacity:.9;max-width:70ch}
+@media(max-width:900px){.grid,.hero{grid-template-columns:minmax(0,1fr)}.panel{position:static}.hero{gap:24px}}
+@media(max-width:767px){h1{font-size:34px}h2{font-size:27px}h3{font-size:20px}body{font-size:16px}.chapo{font-size:17px}.kicker{font-size:14px}
+  .sec{padding:48px 0}.logo{height:40px}.brand{margin-bottom:28px}.sig{font-size:13px}.map{padding:10px}.panel{padding:22px}
+  details ul{columns:1}.who img,.who .ini{width:96px;height:96px}.person img,.person .ini{width:112px;height:112px}.pin.minor{display:none}.pin{font-size:13px;padding:2px 8px}}
+.co a{white-space:nowrap}
+@media(max-width:900px){.contact .card{flex-direction:column;align-items:flex-start}.contact img,.contact .ini{width:104px;height:104px}}
+@media(max-width:600px){.dl{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><img class="logo" src="../brand/logo-quadri.png" alt="Réseau AUXI'life"><p class="sig">Expert de l'aide à domicile<br>Spécialiste du handicap<br><a href="https://www.auxilife.fr" target="_blank" rel="noopener" style="font-weight:700;text-decoration:none">www.auxilife.fr</a></p></div>
+  <div class="hero">
+    <div>
+      <p class="kicker">{{SURTITRE}}</p>
+      <h1>{{TITRE}}</h1>
+      <p class="chapo">{{ACCROCHE_WEB}}</p>
+      <a class="dl" href="{{FICHIER_PDF}}" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Télécharger la version PDF</a>
+    </div>
+    <div class="search">
+      <label for="q">Rechercher une commune</label>
+      <input id="q" type="search" autocomplete="off" placeholder="{{EXEMPLE_RECHERCHE}}" aria-controls="sug" aria-autocomplete="list">
+      <ul id="sug" role="listbox" aria-label="Communes trouvées"></ul>
+    </div>
+  </div>
+</div></header>
+
+<main class="sec alt"><div class="wrap grid">
+  <div class="map" id="map"><p class="loading" id="loading">Chargement de la carte…</p><div id="tip" role="tooltip"></div></div>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</div></main>
+
+<section class="sec" id="equipe"><div class="wrap">
+  <div class="head"><img src="../brand/picto-orange.svg" alt=""><h2>Les responsables de secteur</h2></div>
+  <p class="chapo">{{ACCROCHE_EQUIPE}} Chaque couleur de la carte correspond à un secteur.</p>
+  <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="sec alt"><div class="wrap">
+  <h2>Direction et contact administratif</h2>
+  <div class="contact" id="contact"></div>
+</div></section>
+
+<footer><div class="wrap">
+  <img src="../brand/logo-blanc.png" alt="Réseau AUXI'life">
+  <p>Réseau AUXI'life · Expert de l'aide à domicile, spécialiste du handicap · Site web <a href="https://www.auxilife.fr" style="color:#fff">auxilife.fr</a> · Mis à jour le {{DATE_MAJ}} · Contours des communes : IGN Admin Express (licence ouverte)</p>
+</div></footer>
+
+<script>
+{
+let AGENCE,CONTACTS,RS,ORDER,TOWNS,DEP,HORS;
+const av=(src,n)=>src?`<img src="${src}" alt="Photo de ${esc(n)}">`:`<span class="ini" role="img" aria-label="${esc(n)}">${esc(String(n).charAt(0))}</span>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[-'’]/g,' ').replace(/\s+/g,' ').trim();
+const telHref=t=>'tel:+33'+String(t).replace(/\D/g,'').replace(/^0/,'');
+const $=id=>document.getElementById(id);
+let D=null,byCode={},svg=null,selected=null,focus=null;
+
+const telL=(t,cls='')=>t?`<a class="${cls}" href="${telHref(t)}">${esc(t)}</a>`:'<span class="todo">Téléphone à compléter</span>';
+const mailL=m=>m?`<a href="mailto:${esc(m)}">${esc(m)}</a>`:'<span class="todo">E-mail à compléter</span>';
+const coords=o=>`<div class="co">${telL(o.tel)}${mailL(o.mail)}</div>`;
+const agenceBlock=()=>`<div class="agence"><p class="t">${esc(AGENCE.nom)}</p><p>${telL(AGENCE.tel,'tel')}</p>${AGENCE.mail?`<p>${mailL(AGENCE.mail)}</p>`:''}</div>`;
+const count=k=>D.communes.filter(c=>c.r===k).length;
+
+function panelDefault(){
+  $('panel').innerHTML=`<h3>Choisissez une commune</h3><p class="cp">Sur la carte ou avec la recherche. Pour voir un secteur entier, cliquez sur un nom :</p>
+  <ul class="legend">${ORDER.map(k=>`<li><button type="button" data-k="${k}" aria-pressed="${focus===k}" style="--c:var(--${k})"><span class="sw"></span><span>${esc(RS[k].label)}</span><span class="n">${count(k)} communes</span></button></li>`).join('')}
+  <li><button type="button" disabled style="--c:var(--off);cursor:default"><span class="sw off"></span><span>Hors secteur</span></button></li></ul>${agenceBlock()}`;
+  $('panel').querySelectorAll('.legend button[data-k]').forEach(b=>b.addEventListener('click',()=>setFocus(focus===b.dataset.k?null:b.dataset.k)));
+}
+function panelCommune(c){
+  const head=`<h3>${esc(c.n)} (${DEP})</h3><p class="cp">Code postal ${esc(c.cp)}</p>`;
+  if(!c.r){
+    $('panel').innerHTML=head+`<p class="note">${esc(HORS)}</p>${agenceBlock()}<button class="link" type="button">Voir tous les secteurs</button>`;
+  }else{
+    const g=RS[c.r],many=g.people.length>1;
+    $('panel').innerHTML=head+`<p class="lbl">${many?'Vos interlocutrices':'Votre interlocutrice'}</p>`+
+      g.people.map(p=>`<div class="who" style="--c:var(--${c.r})">${av(p.p,p.n)}<div><strong>${esc(p.n)}</strong><span class="role">Responsable de secteur</span>${coords(p)}</div></div>`).join('')+
+      agenceBlock()+`<button class="link" type="button">Voir tous les secteurs</button>`;
+  }
+  $('panel').querySelector('.link').addEventListener('click',()=>{select(null);setFocus(null)});
+}
+function select(code){
+  if(selected){const o=svg.querySelector(`path[data-c="${selected}"]`);o&&o.classList.remove('sel','out')}
+  selected=code;
+  if(!code){panelDefault();return}
+  const p=svg.querySelector(`path[data-c="${code}"]`);
+  if(p){p.classList.add('sel');if(!byCode[code].r)p.classList.add('out');p.parentNode.appendChild(p)}
+  panelCommune(byCode[code]);
+  if(window.innerWidth<=900)$('panel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
+}
+function setFocus(k){
+  focus=k;
+  svg.classList.toggle('focus',!!k);
+  svg.querySelectorAll('path.c').forEach(p=>p.classList.toggle('on',!!k&&byCode[p.dataset.c].r===k));
+  if(!selected)panelDefault();
+  document.querySelectorAll('.card button[data-k]').forEach(b=>b.textContent=b.dataset.k===k?'Masquer le secteur':'Voir sur la carte');
+}
+function drawMap(){
+  const paths=D.communes.map(c=>`<path class="c" data-c="${c.c}" d="${c.d}" fill="${c.r?`var(--${c.r})`:'var(--off)'}" aria-label="${esc(c.n)}"></path>`).join('');
+  const pins=D.communes.filter(c=>TOWNS[c.c]).map(c=>{const [t,cls]=TOWNS[c.c];
+    return `<span class="pin ${cls}" style="left:${((c.x+4)/(D.W+8)*100).toFixed(2)}%;top:${((c.y+4)/(D.H+8)*100).toFixed(2)}%">${esc(t)}</span>`}).join('');
+  $('map').insertAdjacentHTML('afterbegin',`<div class="stage"><svg viewBox="-4 -4 ${D.W+8} ${D.H+8}" role="img" aria-label="Carte des communes colorées par responsable de secteur">${paths}</svg>${pins}</div>`);
+  $('loading').remove();
+  svg=$('map').querySelector('svg');
+  const tip=$('tip'),box=$('map');
+  svg.addEventListener('click',e=>{const p=e.target.closest('path.c');if(p)select(p.dataset.c)});
+  svg.addEventListener('pointermove',e=>{const p=e.target.closest('path.c');if(!p){tip.style.opacity=0;return}
+    const r=box.getBoundingClientRect();tip.textContent=byCode[p.dataset.c].n;tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.style.opacity=1});
+  svg.addEventListener('pointerleave',()=>tip.style.opacity=0);
+}
+function drawCards(){
+  $('cards').innerHTML=ORDER.map(k=>{const g=RS[k],list=D.communes.filter(c=>c.r===k);
+    return `<article class="card" style="--c:var(--${k})">${g.people.map(p=>`<div class="person">${av(p.p,p.n)}<div><div class="nm">${esc(p.n)}</div><div class="role">Responsable de secteur</div>${coords(p)}</div></div>`).join('')}
+    <div class="meta"><span class="sw"></span>${list.length} communes</div>
+    <button type="button" class="pillbtn" data-k="${k}">Voir sur la carte</button>
+    <details><summary>Liste des communes</summary><ul>${list.map(c=>`<li>${esc(c.n)}</li>`).join('')}</ul></details></article>`}).join('');
+  $('cards').querySelectorAll('button[data-k]').forEach(b=>b.addEventListener('click',()=>{setFocus(focus===b.dataset.k?null:b.dataset.k);if(focus)$('map').scrollIntoView({behavior:'smooth',block:'start'})}));
+  $('contact').innerHTML=CONTACTS.map(P=>`<article class="card">${av(P.photo,P.nom)}<div><div class="person"><div><div class="nm">${esc(P.nom)}</div><div class="role">${esc(P.role)}</div>${coords(P)}</div></div></div></article>`).join('');
+}
+function search(){
+  const q=norm($('q').value),ul=$('sug');
+  if(!q){ul.innerHTML='';return}
+  const digits=/^\d+$/.test(q);
+  const hits=D.communes.filter(c=>digits?c.cp.replace(/\s/g,'').includes(q):norm(c.n).includes(q))
+    .sort((a,b)=>(norm(b.n).startsWith(q)-norm(a.n).startsWith(q))||a.n.localeCompare(b.n,'fr')).slice(0,8);
+  ul.innerHTML=hits.length?hits.map((c,i)=>`<li><button type="button" role="option" data-c="${c.c}" aria-selected="${i===0}">${esc(c.n)}<small>${esc(c.cp)} · ${c.r?esc(RS[c.r].label):'hors secteur'}</small></button></li>`).join(''):'<li><button type="button" disabled>Aucune commune trouvée</button></li>';
+}
+function pick(code){$('q').value=byCode[code].n;$('sug').innerHTML='';setFocus(null);select(code)}
+$('q').addEventListener('input',search);
+$('q').addEventListener('keydown',e=>{const bs=[...$('sug').querySelectorAll('button[data-c]')];if(!bs.length)return;
+  let i=bs.findIndex(b=>b.getAttribute('aria-selected')==='true');
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();i=(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,j)=>b.setAttribute('aria-selected',j===i))}
+  else if(e.key==='Enter'){e.preventDefault();pick(bs[Math.max(i,0)].dataset.c)}
+  else if(e.key==='Escape'){$('sug').innerHTML=''}});
+$('sug').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)pick(b.dataset.c)});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('sug').innerHTML=''});
+
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;({agence:AGENCE,contacts:CONTACTS,secteurs:RS,ordre:ORDER,villes:TOWNS,departement:DEP,hors_secteur:HORS}=d);ORDER.forEach(k=>document.documentElement.style.setProperty('--'+k,RS[k].couleur));d.communes.forEach(c=>byCode[c.c]=c);drawMap();drawCards();panelDefault()})
+  .catch(()=>{$('loading').textContent="La carte n'a pas pu se charger. Rechargez la page."});
+}
+
+
+</script>
+</body>
+</html>

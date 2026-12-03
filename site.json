@@ -1,0 +1,13 @@
+{
+ "base_url": "https://communication-auxi.github.io/cartes-secteurs",
+ "site_web": "https://www.auxilife.fr",
+ "site_web_affiche": "www.auxilife.fr",
+ "signature": [
+  "Expert de l'aide à domicile",
+  "Spécialiste du handicap"
+ ],
+ "notion": {
+  "interlocutrices": "42b031e0ee2e8154a622f57f860d1893",
+  "demandes": "42b031e0ee2e81f5b101fcd604548010"
+ }
+}

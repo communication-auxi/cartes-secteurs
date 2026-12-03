@@ -1,0 +1,4 @@
+pillow
+playwright
+requests
+segno
