@@ -25,7 +25,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deploiement.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Vérifier la configuration
         id: config
@@ -39,7 +39,7 @@ jobs:
             echo "ok=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         if: steps.config.outputs.ok == 'true'
         with:
           python-version: '3.12'
@@ -78,17 +78,17 @@ jobs:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: python scripts/construire.py
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
         if: steps.config.outputs.ok == 'true'
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         if: steps.config.outputs.ok == 'true'
         with:
           path: public
 
       - id: deploiement
         if: steps.config.outputs.ok == 'true'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       # GitHub met en pause les tâches planifiées d'un dépôt public sans activité depuis 60 jours.
       # Réactiver la tâche à chaque passage remet ce compteur à zéro, sans commit inutile.
