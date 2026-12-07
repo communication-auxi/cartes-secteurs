@@ -58,7 +58,7 @@ a{color:var(--accent)}a:hover{color:var(--orange)}
 #sug button[aria-selected=true],#sug button:hover{background:var(--cream)}
 #sug small{color:var(--muted);white-space:nowrap;font-size:14px}
 /* Carte et fiche */
-.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:32px;align-items:start}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,26vw,360px);gap:32px;align-items:start}
 .map{position:relative;background:var(--white);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
 .stage{position:relative}
 .map svg{display:block;width:100%;height:auto}
@@ -74,31 +74,34 @@ a{color:var(--accent)}a:hover{color:var(--orange)}
 .panel{background:var(--white);border-radius:12px;padding:28px;box-shadow:var(--shadow);position:sticky;top:16px}
 .panel .cp{color:var(--muted);margin-top:6px}
 .lbl{margin-top:24px;font-weight:700}
-.who{display:flex;align-items:flex-start;gap:16px;margin-top:16px}
-.who img,.who .ini{width:120px;height:120px;border-radius:50%;object-fit:cover;flex:none;border:5px solid var(--c)}
+.who{display:flex;align-items:flex-start;gap:14px;margin-top:16px}
+.who img,.who .ini{width:88px;height:88px;border-radius:50%;object-fit:cover;flex:none;border:5px solid var(--c)}
 .who strong{display:block;font:700 24px/1.2 var(--display);color:var(--blue)}
-.who .role{color:var(--muted)}
-.co{display:flex;flex-direction:column;gap:6px;margin-top:8px;align-items:flex-start}
+.who .role,.who .co .std{color:var(--muted);font-size:15px}
+.co{display:flex;flex-direction:column;gap:10px;margin-top:10px;align-items:flex-start;min-width:0;max-width:100%}
 .co a{font-weight:600;overflow-wrap:anywhere}
 .std{color:var(--muted)}.std a{font-weight:600;white-space:nowrap}
-.ligne a{white-space:nowrap}.lab{color:var(--muted);font-weight:400}
-.agence .site{display:flex;flex-direction:column;gap:2px}
+.ligne{display:flex;flex-direction:column;gap:0;min-width:0;max-width:100%}.lab{font-size:14px;line-height:1.3;color:var(--muted);font-weight:400}
+.ligne a{line-height:1.35;overflow-wrap:anywhere}.ligne a.nt{white-space:nowrap}
+.em{display:inline-block;max-width:100%;overflow-wrap:anywhere;text-decoration:inherit}
+.agence .site{display:flex;flex-direction:column;gap:8px}
 .agence{margin-top:24px;padding-top:24px;border-top:1px solid var(--g200)}
-.agence .t{font-weight:700}.agence .site{margin-top:12px}.agence .site .tel{font-size:20px}
+.agence .t{font-weight:700}.agence .site{margin-top:20px}.agence .site>.std{font-weight:600;color:var(--ink)}.agence .site .tel{font-size:20px}
 .tel{font:700 24px/1.3 var(--display);color:var(--blue);text-decoration:none;white-space:nowrap}
 .note{margin-top:16px;color:var(--muted)}
-.legend{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:4px}
-.legend button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;border-radius:12px;cursor:pointer;min-height:48px}
+.legend{list-style:none;margin:20px 0 0;padding:20px 0 0;border-top:1px solid var(--g200);display:flex;flex-wrap:wrap;gap:8px 10px}
+.legend button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border:1px solid var(--g200);border-radius:50px;cursor:pointer;min-height:44px;font-size:16px}
 .legend button:hover,.legend button[aria-pressed=true]{background:var(--cream)}
 .sw{width:22px;height:22px;border-radius:6px;background:var(--c);flex:none}
 .sw.off{border:1px solid var(--g300)}
-.legend .n{margin-left:auto;color:var(--muted);white-space:nowrap;font-size:14px}
+.legend .n{color:var(--muted);white-space:nowrap;font-size:14px}
+.legend button[disabled]{border-style:dashed}
 .link{all:unset;margin-top:16px;color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
 /* Équipe */
 .head{display:flex;align-items:center;gap:16px}
 .head img{height:40px;width:auto;flex:none}
 .cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:20px;margin-top:40px}
-.cards .card{grid-column:span var(--span,1);padding:24px 20px}
+.cards .card{grid-column:span var(--span,1);padding:24px 20px;display:flex;flex-direction:column}.cards .card .meta{margin-top:auto;padding-top:16px}
 .people{display:grid;grid-template-columns:repeat(var(--span,1),minmax(0,1fr));gap:20px}
 .cards .person img,.cards .person .ini{width:120px;height:120px}
 .cards .std{font-size:15px}.cards .co a{font-size:16px}
@@ -129,7 +132,6 @@ footer p{font-size:14px;opacity:.9;max-width:70ch}
 @media(max-width:767px){h1{font-size:34px}h2{font-size:27px}h3{font-size:20px}body{font-size:16px}.chapo{font-size:17px}.kicker{font-size:14px}
   .sec{padding:48px 0}.logo{height:40px}.brand{margin-bottom:28px}.sig{font-size:13px}.map{padding:10px}.panel{padding:22px}
   details ul{columns:1}.who img,.who .ini{width:96px;height:96px}.person img,.person .ini{width:112px;height:112px}.pin.minor{display:none}.pin{font-size:13px;padding:2px 8px}}
-.co a{white-space:nowrap}
 @media(max-width:900px){.contact .card{flex-direction:column;align-items:flex-start}.contact img,.contact .ini{width:104px;height:104px}}
 @media(max-width:1199px){.cards{grid-template-columns:repeat(var(--n3,3),minmax(0,1fr))}.cards .card.multi{grid-column:1/-1}.multi .people{grid-template-columns:repeat(var(--n3,3),minmax(0,1fr))}.multi .pillbtn{width:calc((100% - (var(--n3,3) - 1) * 20px) / var(--n3,3))}}
 @media(max-width:719px){.cards{grid-template-columns:minmax(0,1fr)}.multi .people{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}.multi .pillbtn{width:100%}}
@@ -155,7 +157,7 @@ footer p{font-size:14px;opacity:.9;max-width:70ch}
 </div></header>
 
 <main class="sec alt"><div class="wrap grid">
-  <div class="map" id="map"><p class="loading" id="loading">Chargement de la carte…</p><div id="tip" role="tooltip"></div></div>
+  <div class="map" id="map"><p class="loading" id="loading">Chargement de la carte…</p><div id="tip" role="tooltip"></div><ul class="legend" id="legende" aria-label="Secteurs de la carte"></ul></div>
   <aside class="panel" id="panel" aria-live="polite"></aside>
 </div></main>
 
@@ -180,24 +182,27 @@ footer p{font-size:14px;opacity:.9;max-width:70ch}
 let AGENCE,CONTACTS,RS,ORDER,TOWNS,DEP,HORS;
 const deP=n=>(/^[aeiouhàâäéèêëîïôöûüœ]/i.test(String(n))?"d'":'de ')+n;
 const av=(src,n)=>src?`<img src="${src}" alt="Photo ${esc(deP(n))}">`:`<span class="ini" role="img" aria-label="${esc(n)}">${esc(String(n).charAt(0))}</span>`;
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])).replace(/ \((\d{2,3}|2A|2B)\)/g,'\u00a0($1)');
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[-'’]/g,' ').replace(/\s+/g,' ').trim();
 const telHref=t=>{let d=String(t).replace(/\D/g,'');if(d.startsWith('33')&&d.length===11)d=d.slice(2);return 'tel:+33'+d.replace(/^0/,'');};
 const $=id=>document.getElementById(id);
 let D=null,byCode={},svg=null,selected=null,focus=null;
 
-const lab=(l,h)=>`<span class="ligne"><span class="lab">${l}\u00a0: </span>${h}</span>`;
-const telL=(t,cls='')=>{const n=t||(AGENCE&&AGENCE.tel)||'';return n?lab('Tél.',`<a class="${cls}" href="${telHref(n)}">${esc(n)}</a>`):''};
-const mailL=m=>m?lab('E-mail',`<a href="mailto:${esc(m)}">${esc(m)}</a>`):'';
+const lab=(l,h)=>`<span class="ligne"><span class="lab">${l}\u00a0:</span>${h}</span>`;
+const telL=(t,cls='')=>{const n=t||(AGENCE&&AGENCE.tel)||'';return n?lab('Tél.',`<a class="nt ${cls}" href="${telHref(n)}">${esc(n)}</a>`):''};
+const mailTxt=m=>{const i=m.lastIndexOf('@');return i>0?`<span class="em">${esc(m.slice(0,i))}</span><wbr><span class="em">${esc(m.slice(i))}</span>`:esc(m)};
+const mailL=m=>m?lab('E-mail',`<a href="mailto:${esc(m)}">${mailTxt(m)}</a>`):'';
 const coords=o=>`<div class="co">${o.ts?`<span class="std">${esc(o.ts)}</span>`:''}${telL(o.tel)}${mailL(o.mail)}</div>`;
 const agenceBlock=()=>(AGENCE.sites&&AGENCE.sites.length>1)?`<div class="agence"><p class="t">${esc(AGENCE.nom)}</p>${AGENCE.sites.map(s=>`<div class="site"><span class="std">${esc(s.nom)}</span>${telL(s.tel,'tel')}${mailL(s.mail)}</div>`).join('')}</div>`:`<div class="agence"><p class="t">${esc(AGENCE.nom)}</p><div class="site">${telL(AGENCE.tel,'tel')}${mailL(AGENCE.mail)}</div></div>`;
 const count=k=>D.communes.filter(c=>c.r===k).length;
 
 function panelDefault(){
-  $('panel').innerHTML=`<h3>Choisissez une commune</h3><p class="cp">Sur la carte ou avec la recherche. Pour voir un secteur entier, cliquez sur un nom :</p>
-  <ul class="legend">${ORDER.map(k=>`<li><button type="button" data-k="${k}" aria-pressed="${focus===k}" style="--c:var(--${k})"><span class="sw"></span><span>${esc(RS[k].label)}</span><span class="n">${count(k)} communes</span></button></li>`).join('')}
-  <li><button type="button" disabled style="--c:var(--off);cursor:default"><span class="sw off"></span><span>Hors secteur</span></button></li></ul>${agenceBlock()}`;
-  $('panel').querySelectorAll('.legend button[data-k]').forEach(b=>b.addEventListener('click',()=>setFocus(focus===b.dataset.k?null:b.dataset.k)));
+  $('panel').innerHTML=`<h3>Choisissez une commune</h3><p class="cp">Cliquez sur une commune de la carte ou recherchez-la plus haut. Pour voir un secteur entier, cliquez sur son nom sous la carte.</p>${agenceBlock()}`;
+}
+function drawLegend(){
+  $('legende').innerHTML=ORDER.map(k=>`<li><button type="button" data-k="${k}" aria-pressed="${focus===k}" style="--c:var(--${k})"><span class="sw"></span><span>${esc(RS[k].label)}</span><span class="n">${count(k)} communes</span></button></li>`).join('')
+    +`<li><button type="button" disabled style="--c:var(--off);cursor:default"><span class="sw off"></span><span>Hors secteur</span></button></li>`;
+  $('legende').querySelectorAll('button[data-k]').forEach(b=>b.addEventListener('click',()=>setFocus(focus===b.dataset.k?null:b.dataset.k)));
 }
 function panelCommune(c){
   const head=`<h3>${esc(c.n)} (${DEP})</h3><p class="cp">Code postal ${esc(c.cp)}</p>`;
@@ -225,6 +230,7 @@ function setFocus(k){
   svg.classList.toggle('focus',!!k);
   svg.querySelectorAll('path.c').forEach(p=>p.classList.toggle('on',!!k&&byCode[p.dataset.c].r===k));
   if(!selected)panelDefault();
+  $('legende').querySelectorAll('button[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
   document.querySelectorAll('.card button[data-k]').forEach(b=>b.textContent=b.dataset.k===k?'Masquer le secteur':'Voir sur la carte');
 }
 function drawMap(){
@@ -269,7 +275,7 @@ $('q').addEventListener('keydown',e=>{const bs=[...$('sug').querySelectorAll('bu
 $('sug').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)pick(b.dataset.c)});
 document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('sug').innerHTML=''});
 
-fetch('data.json?t='+Math.floor(Date.now()/60000)).then(r=>r.json()).then(d=>{D=d;if(d.version){const a=document.querySelector('a.dl');a.href=a.getAttribute('href').split('?')[0]+'?v='+d.version}({agence:AGENCE,contacts:CONTACTS,secteurs:RS,ordre:ORDER,villes:TOWNS,departement:DEP,hors_secteur:HORS}=d);ORDER.forEach(k=>document.documentElement.style.setProperty('--'+k,RS[k].couleur));d.communes.forEach(c=>byCode[c.c]=c);drawMap();drawCards();panelDefault()})
+fetch('data.json?t='+Math.floor(Date.now()/60000)).then(r=>r.json()).then(d=>{D=d;if(d.version){const a=document.querySelector('a.dl');a.href=a.getAttribute('href').split('?')[0]+'?v='+d.version}({agence:AGENCE,contacts:CONTACTS,secteurs:RS,ordre:ORDER,villes:TOWNS,departement:DEP,hors_secteur:HORS}=d);ORDER.forEach(k=>document.documentElement.style.setProperty('--'+k,RS[k].couleur));d.communes.forEach(c=>byCode[c.c]=c);drawMap();drawLegend();drawCards();panelDefault()})
   .catch(()=>{$('loading').textContent="La carte n'a pas pu se charger. Rechargez la page."});
 }
 

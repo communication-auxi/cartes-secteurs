@@ -227,13 +227,11 @@ def page2(ag):
                        f'{duo}<div style="height: 16px; flex: none"></div>'
                        f'<div style="width: 100%; border-top: 1px solid #e8e4dd; margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">'
                        + (f'<p style="margin: 0; font-size: 13px; color: #4a4a4a">{e(p["tel_std"])}</p>' if p.get('tel_std') else '')
-                       + f'{bloc_coord(p.get("tel"), ag["agence"]["tel"])}{bloc_coord(p.get("mail"), ag["agence"].get("mail", ""), "E-mail", True)}</div></div>')
+                       + f'{bloc_coord(p.get("tel"), ag["agence"]["tel"], "Tél.", True)}{bloc_coord(p.get("mail"), ag["agence"].get("mail", ""), "E-mail", True)}</div></div>')
     n = sum(len(t['personnes']) for t in ag['secteurs'])
     contacts = ''
     for i, c in enumerate(ag.get('contacts', [])):
         p = ag['personnes'][c['personne']]
-        coord = ' · '.join(x for x in (('Tél.\u00a0: ' + p['tel']) if p.get('tel') and c.get('afficher_tel', True) else '',
-                                        ('E-mail\u00a0: ' + p['mail']) if p.get('mail') else '') if x)
         if i:
             contacts += '<div style="width: 1px; align-self: stretch; margin: 28px 0; background: #d8d3cc; flex: none"></div>'
         contacts += (f'<div style="display: flex; align-items: center; gap: 18px; min-width: 0">'
@@ -241,7 +239,8 @@ def page2(ag):
                      f'<div><p style="margin: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; color: #c33c17">{e(c["titre"])}</p>'
                      f'<p style="margin: 4px 0 0; {D}; font-size: 24px; line-height: 1.1; color: #3d6379">{e(p["prenom"])}</p>'
                      f'<p style="margin: 2px 0 0; font-size: 15px; color: #4a4a4a">{e(p["fonction"])}</p>'
-                     f'<p style="margin: 2px 0 0; font-size: 15px; font-weight: 600; color: #c33c17">{e(coord)}</p></div></div>')
+                     f'<div style="margin-top: 6px; display: flex; gap: 20px">'
+                     f'{bloc_coord(p.get("tel") if c.get("afficher_tel", True) else "", "", "Tél.", True)}{bloc_coord(p.get("mail"), "", "E-mail", True)}</div></div></div>')
     bande = (f'<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 152px; background: #f4efe8; display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 0 48px; box-sizing: border-box">'
              f'{contacts}{encadre_standards(ag)}</div>')
     titre = f"Vos interlocutrices en {ag['nom_departement']}"
