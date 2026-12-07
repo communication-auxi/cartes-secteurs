@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 20
     environment:
       name: github-pages
-      url: ${{ steps.deploiement.outputs.page_url }}
+      url: ${{ steps.deploiement.outputs.page_url || steps.deploiement2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
 
@@ -50,6 +50,12 @@ jobs:
         run: |
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
+
+      # Lancé par Make à l'envoi du formulaire : Tally écrit la demande dans Notion au même moment,
+      # on lui laisse une marge avant de lire la base.
+      - name: Laisser à Notion le temps d'enregistrer la demande
+        if: steps.config.outputs.ok == 'true' && github.event_name == 'workflow_dispatch'
+        run: sleep 30
 
       - name: Appliquer les demandes des agences
         id: demandes
@@ -86,8 +92,19 @@ jobs:
         with:
           path: public
 
+      # GitHub met parfois quelques secondes à retrouver le paquet préparé juste avant
+      # (« No artifacts named github-pages ») : en cas d'échec, on attend puis on retente une fois.
       - id: deploiement
         if: steps.config.outputs.ok == 'true'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Attendre avant une deuxième tentative de publication
+        if: steps.config.outputs.ok == 'true' && steps.deploiement.outcome == 'failure'
+        run: sleep 30
+
+      - id: deploiement2
+        if: steps.config.outputs.ok == 'true' && steps.deploiement.outcome == 'failure'
         uses: actions/deploy-pages@v5
 
       # GitHub met en pause les tâches planifiées d'un dépôt public sans activité depuis 60 jours.
