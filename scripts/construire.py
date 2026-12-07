@@ -35,6 +35,11 @@ def nbsp_dep(t):
     return re.sub(r' \((\d{2,3}|2A|2B)\)', r'&nbsp;(\1)', e(t))
 
 
+def de(nom):
+    """« de Naves », « d'Ussel » : élision devant une voyelle ou un h."""
+    return ("d'" if cle_tri(nom[:1]) in tuple('aeiouyh') and nom else 'de ') + nom
+
+
 def cle_tri(n):
     n = unicodedata.normalize('NFD', n.lower())
     return ''.join(c for c in n if unicodedata.category(c) != 'Mn').replace('-', ' ').replace("'", ' ')
@@ -45,6 +50,20 @@ def charger(slug, dossier_photos):
     ag = json.loads((RACINE / 'agences' / slug / 'agence.json').read_text(encoding='utf-8'))
     geo = json.loads((RACINE / 'geo' / f"{ag['departement']}.json").read_text(encoding='utf-8'))
     gens = donnees.personnes(slug, dossier_photos)
+    dep = ag['departement']
+    sites = {cle_tri(l['nom']): l for l in ag.get('localisations', [])}
+    ag['agence']['sites'] = [{'nom': f"{l['nom']} ({dep})", 'tel': l['tel'], 'mail': l.get('mail', '')}
+                             for l in ag.get('localisations', []) if l.get('tel')]
+    for p in gens:
+        s = sites.get(cle_tri(p.get('site') or ''))
+        if p.get('site') and not s:
+            print(f"  attention : site « {p['site']} » de {p['prenom']} absent des localisations")
+        if s and p['role'] == 'rs':
+            # sans ligne directe, la responsable de secteur affiche le standard de son agence
+            if not p.get('tel') and s.get('tel'):
+                p['tel'], p['tel_std'] = s['tel'], f"Agence {de(s['nom'])} ({dep})"
+            if not p.get('mail') and s.get('mail'):
+                p['mail'] = s['mail']
     ag['personnes'] = {p['id']: p for p in gens}
     ag['contacts'] = [{'personne': p['id'], 'titre': p['titre'], 'afficher_tel': not p['masquer_tel']} for p in gens if p['role'] == 'contact']
     secteurs = {s['id']: s for s in ag['secteurs']}
@@ -177,6 +196,19 @@ def bloc_coord(val, repli=''):
     return ''
 
 
+def encadre_standards(ag):
+    sites = ag['agence'].get('sites') or []
+    if len(sites) < 2:
+        tel = sites[0]['tel'] if sites else ag['agence']['tel']
+        return (f'<div style="background: #2b4859; color: #ffffff; border-radius: 12px; padding: 16px 24px; flex: none">'
+                f'<p style="margin: 0; font-size: 14px; opacity: 0.9">Standard de l\'agence</p>'
+                f'<p style="margin: 2px 0 0; {D}; font-size: 32px; line-height: 1.1; letter-spacing: -0.01em">{e(tel)}</p></div>')
+    lignes = ''.join(f'<p style="margin: 6px 0 0; display: flex; justify-content: space-between; gap: 18px; font-size: 15px; white-space: nowrap">'
+                     f'<span style="opacity: 0.9">{e(s["nom"])}</span><b style="{D}; font-size: 19px; font-weight: 700">{e(s["tel"])}</b></p>' for s in sites)
+    return (f'<div style="background: #2b4859; color: #ffffff; border-radius: 12px; padding: 14px 22px 16px; flex: none">'
+            f'<p style="margin: 0; font-size: 14px; font-weight: 700; opacity: 0.9">Standards des agences</p>{lignes}</div>')
+
+
 def page2(ag):
     cartes = ''
     for t in ag['secteurs']:
@@ -191,7 +223,8 @@ def page2(ag):
                        f'<p style="margin: 12px 0 0; display: flex; align-items: center; gap: 8px; font-size: 15px; color: #4a4a4a"><span style="width: 16px; height: 16px; border-radius: 5px; background: {t["couleur"]}; display: inline-block"></span>{len(t["communes"])} communes</p>'
                        f'{duo}<div style="height: 16px; flex: none"></div>'
                        f'<div style="width: 100%; border-top: 1px solid #e8e4dd; margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">'
-                       f'{bloc_coord(p.get("tel"), ag["agence"]["tel"])}{bloc_coord(p.get("mail"), ag["agence"].get("mail", ""))}</div></div>')
+                       + (f'<p style="margin: 0; font-size: 13px; color: #4a4a4a">{e(p["tel_std"])}</p>' if p.get('tel_std') else '')
+                       + f'{bloc_coord(p.get("tel"), ag["agence"]["tel"])}{bloc_coord(p.get("mail"), ag["agence"].get("mail", ""))}</div></div>')
     n = sum(len(t['personnes']) for t in ag['secteurs'])
     contacts = ''
     for i, c in enumerate(ag.get('contacts', [])):
@@ -206,9 +239,7 @@ def page2(ag):
                      f'<p style="margin: 2px 0 0; font-size: 15px; color: #4a4a4a">{e(p["fonction"])}</p>'
                      f'<p style="margin: 2px 0 0; font-size: 15px; font-weight: 600; color: #c33c17">{e(coord)}</p></div></div>')
     bande = (f'<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 152px; background: #f4efe8; display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 0 48px; box-sizing: border-box">'
-             f'{contacts}<div style="background: #2b4859; color: #ffffff; border-radius: 12px; padding: 16px 24px; flex: none">'
-             f'<p style="margin: 0; font-size: 14px; opacity: 0.9">Standard de l\'agence</p>'
-             f'<p style="margin: 2px 0 0; {D}; font-size: 32px; line-height: 1.1; letter-spacing: -0.01em">{e(ag["agence"]["tel"])}</p></div></div>')
+             f'{contacts}{encadre_standards(ag)}</div>')
     titre = f"Vos interlocutrices en {ag['nom_departement']}"
     return (entete(ag['surtitre'], titre, ag['accroche_equipe'], 'h2', 38, 740)
             + f'<div style="position: absolute; left: 48px; right: 48px; top: 168px; display: grid; grid-template-columns: repeat({n}, minmax(0, 1fr)); gap: 16px">{cartes}</div>'
@@ -256,7 +287,8 @@ def page_web(ag, geo):
     ordre = [t['id'] for t in ag['secteurs']]
     secteurs = {t['id']: {'label': t['label'], 'couleur': t['couleur'],
                           'people': [{'n': ag['personnes'][p]['prenom'], 'p': ('photos/' + ag['personnes'][p]['photo']) if ag['personnes'][p]['photo'] else '',
-                                      'tel': ag['personnes'][p].get('tel', ''), 'mail': ag['personnes'][p].get('mail', '')} for p in t['personnes']]}
+                                      'tel': ag['personnes'][p].get('tel', ''), 'mail': ag['personnes'][p].get('mail', ''),
+                                      'ts': ag['personnes'][p].get('tel_std', '')} for p in t['personnes']]}
                 for t in ag['secteurs']}
     contacts = [{'nom': ag['personnes'][c['personne']]['prenom'], 'role': ag['personnes'][c['personne']]['fonction'],
                  'photo': ('photos/' + ag['personnes'][c['personne']]['photo']) if ag['personnes'][c['personne']]['photo'] else '',

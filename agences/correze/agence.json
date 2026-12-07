@@ -18,15 +18,21 @@
  "localisations": [
   {
    "nom": "Naves",
-   "insee": "19146"
+   "insee": "19146",
+   "tel": "05 19 98 03 30",
+   "mail": "naves@auxilife.fr"
   },
   {
    "nom": "Ussel",
-   "insee": "19275"
+   "insee": "19275",
+   "tel": "07 78 95 40 30",
+   "mail": "ussel@auxilife.fr"
   },
   {
    "nom": "Malemort",
-   "insee": "19123"
+   "insee": "19123",
+   "tel": "05 55 74 20 83",
+   "mail": "malemort@auxilife.fr"
   }
  ],
  "villes_carte_web": [

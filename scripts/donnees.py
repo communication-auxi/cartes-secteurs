@@ -114,6 +114,7 @@ def personnes(slug, dossier_photos):
                           'titre': p.get('Titre du contact', ''), 'ordre': p.get('Ordre') or 99,
                           'tel': format_tel(p.get('Téléphone', '')), 'mail': (p.get('E-mail', '') or '').lower(),
                           'masquer_tel': p.get('Masquer le téléphone', False),
+                          'site': p.get('Site', ''),
                           'autorisation': p.get('Autorisation photo signée', False), 'source_photo': urls[0] if urls else None})
     else:
         local = RACINE / 'agences' / slug / 'personnes.local.json'
