@@ -33,19 +33,23 @@ h1{font-size:52px;font-weight:800}h2{font-size:38px;font-weight:800}h3{font-size
 p{margin:0}
 a{color:var(--accent)}a:hover{color:var(--orange)}
 :focus-visible{outline:none;box-shadow:0 0 0 3px var(--orange-300);border-radius:8px}
-.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(24px,5vw,64px)}
 .sec{padding:64px 0}
 .alt{background:var(--cream)}
-.kicker{font:700 15px/1.4 var(--text);letter-spacing:.02em;color:var(--accent);margin-bottom:12px}
+.kicker{font:700 15px/1.4 var(--text);letter-spacing:.02em;color:var(--accent);margin-bottom:16px}
 .chapo{font-size:20px;color:var(--muted);margin-top:16px;max-width:60ch}
 /* En-tête */
-.top{padding:24px 0 48px}
-.brand{display:flex;align-items:center;gap:16px;margin-bottom:40px}.logo{display:block;height:48px;width:auto}
+.top{padding:32px 0 80px}
+.brand{display:flex;align-items:center;gap:16px;margin-bottom:64px}.logo{display:block;height:48px;width:auto}
 .sig{padding-left:16px;border-left:1px solid var(--g300);font-size:14px;font-weight:600;line-height:1.35;color:var(--blue);white-space:nowrap}
-.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:48px;align-items:end}
-.search{position:relative}
-.search label{display:block;font-weight:700;margin-bottom:8px}
-.search input{width:100%;font:inherit;font-size:17px;padding:12px 18px;min-height:52px;border:1px solid var(--g300);border-radius:12px;background:var(--white);color:var(--ink)}
+.hero{max-width:680px}
+.hero .chapo{margin-top:24px;max-width:600px}
+.search{position:relative;margin-top:40px;max-width:600px}
+.search label{display:block;font-weight:700;margin-bottom:10px}
+.field{position:relative}
+.field svg{position:absolute;left:18px;top:50%;width:22px;height:22px;transform:translateY(-50%);color:var(--blue);pointer-events:none}
+.search input{width:100%;font:inherit;font-size:18px;padding:14px 18px 14px 54px;min-height:58px;border:1px solid #8a837a;border-radius:14px;background:var(--white);color:var(--ink);box-shadow:var(--shadow)}
+.search input:focus-visible{box-shadow:0 0 0 3px var(--orange-300)}
 .search input::placeholder{color:var(--legal)}
 #sug{list-style:none;margin:6px 0 0;padding:6px;position:absolute;left:0;right:0;z-index:5;background:var(--white);border:1px solid var(--g200);border-radius:12px;box-shadow:var(--shadow)}
 #sug:empty{display:none}
@@ -90,7 +94,12 @@ a{color:var(--accent)}a:hover{color:var(--orange)}
 /* Équipe */
 .head{display:flex;align-items:center;gap:16px}
 .head img{height:40px;width:auto;flex:none}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;margin-top:32px}
+.cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:20px;margin-top:40px}
+.cards .card{grid-column:span var(--span,1);padding:24px 20px}
+.people{display:grid;grid-template-columns:repeat(var(--span,1),minmax(0,1fr));gap:20px}
+.cards .person img,.cards .person .ini{width:120px;height:120px}
+.cards .std{font-size:15px}.cards .co a{font-size:16px}
+.multi .pillbtn{align-self:flex-start;width:calc((100% - (var(--span) - 1) * 20px) / var(--span))}
 .card{background:var(--white);border:1px solid var(--g200);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow)}
 .person{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .person img,.person .ini{width:136px;height:136px;border-radius:50%;object-fit:cover;border:6px solid var(--c);flex:none}
@@ -99,8 +108,8 @@ a{color:var(--accent)}a:hover{color:var(--orange)}
 .meta{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin-top:auto}
 .pillbtn{all:unset;box-sizing:border-box;border:1px solid var(--blue);border-radius:50px;padding:10px 20px;font:700 16px var(--text);color:var(--blue);cursor:pointer;text-align:center;min-height:44px}
 .pillbtn:hover{background:var(--blue-100)}
-.dl{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:10px;margin-top:24px;background:#c33c17;color:#fff;border-radius:50px;padding:12px 24px;font:700 17px var(--text);cursor:pointer;min-height:48px}
-.dl:hover{background:#a8330f}.dl:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.dl[disabled]{opacity:.7;cursor:progress}.dl svg{width:20px;height:20px;flex:none}
+.dl{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:10px;margin-top:28px;background:var(--white);color:var(--accent);border:1.5px solid var(--accent);border-radius:50px;padding:11px 24px;font:700 17px var(--text);cursor:pointer;min-height:48px}
+.dl:hover{background:var(--orange-100);color:#a8330f}.dl:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.dl[disabled]{opacity:.7;cursor:progress}.dl svg{width:20px;height:20px;flex:none}
 .dlmsg{display:block;margin-top:8px;font-size:15px;color:var(--muted);min-height:1.2em}
 details summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:44px;display:flex;align-items:center}
 details ul{margin:4px 0 0;padding:0 0 0 18px;columns:2;column-gap:20px;font-size:15px}
@@ -119,6 +128,9 @@ footer p{font-size:14px;opacity:.9;max-width:70ch}
   details ul{columns:1}.who img,.who .ini{width:96px;height:96px}.person img,.person .ini{width:112px;height:112px}.pin.minor{display:none}.pin{font-size:13px;padding:2px 8px}}
 .co a{white-space:nowrap}
 @media(max-width:900px){.contact .card{flex-direction:column;align-items:flex-start}.contact img,.contact .ini{width:104px;height:104px}}
+@media(max-width:1199px){.cards{grid-template-columns:repeat(var(--n3,3),minmax(0,1fr))}.cards .card.multi{grid-column:1/-1}.multi .people{grid-template-columns:repeat(var(--n3,3),minmax(0,1fr))}.multi .pillbtn{width:calc((100% - (var(--n3,3) - 1) * 20px) / var(--n3,3))}}
+@media(max-width:719px){.cards{grid-template-columns:minmax(0,1fr)}.multi .people{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}.multi .pillbtn{width:100%}}
+@media(max-width:767px){.top{padding:24px 0 56px}.search{margin-top:32px}}
 @media(max-width:600px){.dl{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -127,17 +139,15 @@ footer p{font-size:14px;opacity:.9;max-width:70ch}
 <header class="top"><div class="wrap">
   <div class="brand"><img class="logo" src="../brand/logo-quadri.png" alt="Réseau AUXI'life"><p class="sig">Expert de l'aide à domicile<br>Spécialiste du handicap<br><a href="https://www.auxilife.fr" target="_blank" rel="noopener" style="font-weight:700;text-decoration:none">www.auxilife.fr</a></p></div>
   <div class="hero">
-    <div>
-      <p class="kicker">{{SURTITRE}}</p>
-      <h1>{{TITRE}}</h1>
-      <p class="chapo">{{ACCROCHE_WEB}}</p>
-      <a class="dl" href="{{FICHIER_PDF}}?v={{VERSION}}" download="{{FICHIER_PDF}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Télécharger la version PDF</a>
-    </div>
+    <p class="kicker">{{SURTITRE}}</p>
+    <h1>{{TITRE}}</h1>
+    <p class="chapo">{{ACCROCHE_WEB}}</p>
     <div class="search">
       <label for="q">Rechercher une commune</label>
-      <input id="q" type="search" autocomplete="off" placeholder="{{EXEMPLE_RECHERCHE}}" aria-controls="sug" aria-autocomplete="list">
+      <div class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" placeholder="{{EXEMPLE_RECHERCHE}}" aria-controls="sug" aria-autocomplete="list"></div>
       <ul id="sug" role="listbox" aria-label="Communes trouvées"></ul>
     </div>
+    <a class="dl" href="{{FICHIER_PDF}}?v={{VERSION}}" download="{{FICHIER_PDF}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Télécharger la version PDF</a>
   </div>
 </div></header>
 
@@ -227,8 +237,10 @@ function drawMap(){
   svg.addEventListener('pointerleave',()=>tip.style.opacity=0);
 }
 function drawCards(){
-  $('cards').innerHTML=ORDER.map(k=>{const g=RS[k],list=D.communes.filter(c=>c.r===k);
-    return `<article class="card" style="--c:var(--${k})">${g.people.map(p=>`<div class="person">${av(p.p,p.n)}<div><div class="nm">${esc(p.n)}</div><div class="role">Responsable de secteur</div>${coords(p)}</div></div>`).join('')}
+  const total=ORDER.reduce((s,k)=>s+Math.max(RS[k].people.length,1),0),el=$('cards');
+  el.style.setProperty('--n',total<=5?total:4);el.style.setProperty('--n3',Math.min(total,3));
+  el.innerHTML=ORDER.map(k=>{const g=RS[k],list=D.communes.filter(c=>c.r===k),nb=Math.min(Math.max(g.people.length,1),4);
+    return `<article class="card${nb>1?' multi':''}" style="--c:var(--${k});--span:${nb}"><div class="people">${g.people.map(p=>`<div class="person">${av(p.p,p.n)}<div><div class="nm">${esc(p.n)}</div><div class="role">Responsable de secteur</div>${coords(p)}</div></div>`).join('')}</div>
     <div class="meta"><span class="sw"></span>${list.length} communes</div>
     <button type="button" class="pillbtn" data-k="${k}">Voir sur la carte</button>
     <details><summary>Liste des communes</summary><ul>${list.map(c=>`<li>${esc(c.n)}</li>`).join('')}</ul></details></article>`}).join('');
@@ -243,7 +255,7 @@ function search(){
     .sort((a,b)=>(norm(b.n).startsWith(q)-norm(a.n).startsWith(q))||a.n.localeCompare(b.n,'fr')).slice(0,8);
   ul.innerHTML=hits.length?hits.map((c,i)=>`<li><button type="button" role="option" data-c="${c.c}" aria-selected="${i===0}">${esc(c.n)}<small>${esc(c.cp)} · ${c.r?esc(RS[c.r].label):'hors secteur'}</small></button></li>`).join(''):'<li><button type="button" disabled>Aucune commune trouvée</button></li>';
 }
-function pick(code){$('q').value=byCode[code].n;$('sug').innerHTML='';setFocus(null);select(code)}
+function pick(code){$('q').value=byCode[code].n;$('sug').innerHTML='';setFocus(null);select(code);if(window.innerWidth>900)document.querySelector('main').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
 $('q').addEventListener('input',search);
 $('q').addEventListener('keydown',e=>{const bs=[...$('sug').querySelectorAll('button[data-c]')];if(!bs.length)return;
   let i=bs.findIndex(b=>b.getAttribute('aria-selected')==='true');
