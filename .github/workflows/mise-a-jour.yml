@@ -2,6 +2,11 @@ name: Mise à jour des cartes
 
 on:
   workflow_dispatch:       # lancé par Make dès qu'une agence envoie le formulaire, ou à la main (« Run workflow »)
+    inputs:
+      origine:
+        description: "Qui lance le robot : « formulaire » quand c'est Make, sinon laisser « manuel »"
+        required: false
+        default: manuel
   schedule:
     - cron: '41 5 * * 1'   # filet de sécurité : chaque lundi vers 6 h 41 (heure de Paris), pour les modifications faites dans Notion
   push:
@@ -51,17 +56,14 @@ jobs:
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
 
-      # Lancé par Make à l'envoi du formulaire : Tally écrit la demande dans Notion au même moment,
-      # on lui laisse une marge avant de lire la base.
-      - name: Laisser à Notion le temps d'enregistrer la demande
-        if: steps.config.outputs.ok == 'true' && github.event_name == 'workflow_dispatch'
-        run: sleep 30
-
+      # Lancé par Make (origine « formulaire ») : le robot attend que la demande arrive dans Notion
+      # et alerte si elle n'arrive pas (liaison Tally -> Notion en panne).
       - name: Appliquer les demandes des agences
         id: demandes
         if: steps.config.outputs.ok == 'true'
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          ORIGINE: ${{ inputs.origine }}
         run: python scripts/appliquer_demandes.py
 
       - name: Enregistrer les communes modifiées
@@ -79,6 +81,7 @@ jobs:
           fi
 
       - name: Construire les pages web et les PDF
+        id: construction
         if: steps.config.outputs.ok == 'true'
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
@@ -117,8 +120,12 @@ jobs:
         run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/mise-a-jour.yml/enable"
 
       # Échec volontaire : GitHub envoie alors un e-mail au compte du dépôt.
-      - name: Alerter si une demande n'a pas pu être appliquée
-        if: steps.demandes.outputs.erreurs != '' && steps.demandes.outputs.erreurs != '0'
+      - name: Alerter le service communication
+        if: (steps.demandes.outputs.erreurs != '' && steps.demandes.outputs.erreurs != '0') || steps.construction.outputs.agences_en_erreur != ''
+        env:
+          MESSAGE: ${{ steps.demandes.outputs.message }}
+          AGENCES: ${{ steps.construction.outputs.agences_en_erreur }}
         run: |
-          echo "::error::${{ steps.demandes.outputs.erreurs }} demande(s) en erreur : voir la colonne « Message du robot » dans la base Notion « Demandes de mise à jour ». La carte a quand même été publiée avec les autres changements."
+          if [ -n "$MESSAGE" ]; then echo "::error::$MESSAGE"; fi
+          if [ -n "$AGENCES" ]; then echo "::error::Carte non reconstruite pour : $AGENCES. La version déjà en ligne est conservée ; le détail est dans l'étape « Construire les pages web et les PDF »."; fi
           exit 1

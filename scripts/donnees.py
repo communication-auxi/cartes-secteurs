@@ -5,7 +5,7 @@ Notion « Interlocutrices des cartes » au moment de la construction.
 Pour un essai sur un poste de travail, sans jeton Notion, un fichier local
 agences/<slug>/personnes.local.json (ignoré par Git) peut les remplacer.
 """
-import io, json, os, re, unicodedata
+import io, json, os, re, time, unicodedata
 from pathlib import Path
 
 import requests
@@ -33,7 +33,22 @@ def notion_actif():
 
 
 def requete(methode, chemin, **kw):
-    r = requests.request(methode, NOTION + chemin, headers={**entetes(), **kw.pop('headers', {})}, timeout=60, **kw)
+    """Appel à l'API Notion. Une saturation (429) ou une panne passagère (5xx, réseau)
+    est retentée jusqu'à 5 fois, en attendant de plus en plus longtemps."""
+    sup = kw.pop('headers', {})
+    for essai in range(5):
+        dernier = essai == 4
+        try:
+            r = requests.request(methode, NOTION + chemin, headers={**entetes(), **sup}, timeout=60, **kw)
+        except requests.RequestException as ex:
+            if dernier:
+                raise RuntimeError(f'Notion injoignable ({ex.__class__.__name__})')
+            time.sleep(3 * 2 ** essai)
+            continue
+        if r.status_code in (429, 500, 502, 503, 504) and not dernier:
+            time.sleep(float(r.headers.get('Retry-After') or 3 * 2 ** essai))
+            continue
+        break
     if r.status_code >= 400:
         raise RuntimeError(f'Notion {methode} {chemin} : {r.status_code} {r.text[:300]}')
     return r.json()
@@ -93,9 +108,15 @@ def recadrer(donnees_image, destination):
 
 
 def telecharger(url):
-    r = requests.get(url, timeout=60)
-    r.raise_for_status()
-    return r.content
+    for essai in range(3):
+        try:
+            r = requests.get(url, timeout=60)
+            r.raise_for_status()
+            return r.content
+        except requests.RequestException:
+            if essai == 2:
+                raise
+            time.sleep(5)
 
 
 # ------------------------------------------------------------------ personnes d'une agence

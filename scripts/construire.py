@@ -4,10 +4,11 @@
 Le PDF est rendu avec Chromium (Playwright). Aucune donnée n'est saisie ici :
 tout vient du fichier agence.json et du fond de carte geo/<departement>.json.
 """
-import asyncio, datetime, html, io, json, math, os, shutil, sys, unicodedata
+import asyncio, datetime, html, io, json, math, os, re, shutil, sys, unicodedata
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import requests
 import segno
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -365,8 +366,41 @@ def main():
     (PUBLIC / 'index.html').write_text(
         '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
         f'<meta http-equiv="refresh" content="0; url={CONFIG["site_web"]}"><title>Réseau AUXI\'life</title></head><body></body></html>', encoding='utf-8')
-    for slug in agences:
-        construire(slug)
+    en_erreur = []
+    for slug in agences:   # une agence en échec ne bloque jamais la publication des autres
+        try:
+            construire(slug)
+        except (Exception, SystemExit) as ex:
+            en_erreur.append(slug)
+            print(f'::error::{slug} : construction impossible ({ex}). La version déjà en ligne est conservée.')
+            try:
+                restaurer(slug)
+            except Exception as ex2:   # jamais publiée : on ne met surtout pas en ligne une page à moitié construite
+                shutil.rmtree(PUBLIC / slug, ignore_errors=True)
+                print(f'::warning::{slug} : aucune version précédente récupérée ({ex2.__class__.__name__}).')
+    sortie = os.environ.get('GITHUB_OUTPUT')
+    if sortie:
+        with open(sortie, 'a', encoding='utf-8') as f:
+            f.write(f"agences_en_erreur={' '.join(en_erreur)}\n")
+
+
+def restaurer(slug):
+    """Remet dans la publication la version actuellement en ligne d'une agence dont la construction a échoué,
+    pour que sa carte ne disparaisse pas."""
+    ag = json.loads((RACINE / 'agences' / slug / 'agence.json').read_text(encoding='utf-8'))
+    base = f"{CONFIG['base_url']}/{slug}/"
+    sortie = PUBLIC / slug
+    if sortie.exists():
+        shutil.rmtree(sortie)
+    (sortie / 'photos').mkdir(parents=True)
+    for nom in ('index.html', 'data.json', ag['fichier_pdf']):
+        r = requests.get(base + nom, timeout=60)
+        r.raise_for_status()
+        (sortie / nom).write_bytes(r.content)
+    for nom in sorted(set(re.findall(r'photos/([\w.-]+\.jpg)', (sortie / 'data.json').read_text(encoding='utf-8')))):
+        r = requests.get(base + 'photos/' + nom, timeout=60)
+        if r.ok:
+            (sortie / 'photos' / nom).write_bytes(r.content)
 
 
 if __name__ == '__main__':

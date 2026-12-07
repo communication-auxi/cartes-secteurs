@@ -6,7 +6,7 @@ avec un message lisible. Les changements de communes modifient agences/<slug>/ag
 Une demande en erreur ne modifie rien. Le nombre d'erreurs est transmis au workflow, qui échoue
 volontairement en fin de course pour que GitHub prévienne le service communication par e-mail.
 """
-import datetime, difflib, json, os, re, sys
+import datetime, difflib, json, os, re, sys, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -198,17 +198,41 @@ def appliquer(demande, modifs_communes):
     raise ValueError(f'type de demande « {type_} » non reconnu.')
 
 
-def signaler(erreurs):
+def signaler(erreurs, message=''):
+    """Transmet au workflow le nombre d'erreurs et la phrase d'alerte à afficher."""
+    if erreurs and not message:
+        message = (f"{erreurs} demande(s) en erreur : voir la colonne « Message du robot » dans la base Notion "
+                   "« Demandes de mise à jour ». La carte a quand même été publiée avec les autres changements.")
     sortie = os.environ.get('GITHUB_OUTPUT')
     if sortie:
         with open(sortie, 'a', encoding='utf-8') as f:
-            f.write(f'erreurs={erreurs}\n')
+            f.write(f'erreurs={erreurs}\nmessage={message}\n')
+
+
+def demande_arrivee():
+    """Robot lancé par Make, donc un formulaire vient d'être envoyé : Tally écrit la demande dans Notion
+    au même moment. On attend jusqu'à 4 minutes qu'elle apparaisse (une demande en attente, ou une demande
+    créée dans les 10 dernières minutes, déjà traitée par un passage voisin). Sinon, la liaison
+    Tally -> Notion est en panne et la demande serait perdue sans que personne ne le sache."""
+    base = CONFIG['notion']['demandes']
+    depuis = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=10)).isoformat()
+    for essai in range(9):
+        if interroger(base, {'property': 'Statut', 'select': {'is_empty': True}}) or \
+           interroger(base, {'timestamp': 'created_time', 'created_time': {'on_or_after': depuis}}):
+            return True
+        if essai < 8:
+            time.sleep(30)
+    return False
 
 
 def main():
     if not donnees.notion_actif():
         print('NOTION_TOKEN absent : aucune demande lue.')
         signaler(0)
+        return
+    if os.environ.get('ORIGINE') == 'formulaire' and not demande_arrivee():
+        signaler(1, "Un formulaire a été envoyé, mais aucune demande n'est arrivée dans Notion en 4 minutes. "
+                    "Vérifier la liaison Tally -> Notion (formulaire, onglet Integrations) et la réponse dans Tally (onglet Submissions).")
         return
     a_traiter = interroger(CONFIG['notion']['demandes'], {'property': 'Statut', 'select': {'is_empty': True}})
     modifs, erreurs = [], 0
