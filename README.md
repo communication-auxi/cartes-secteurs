@@ -8,7 +8,7 @@ Une carte par agence, pour les partenaires (prescripteurs) : une page web consul
 
 1. **L'agence** remplit le formulaire Tally « Mise à jour de la carte des secteurs » (photo, téléphone ou e-mail, communes, remplacement d'une responsable de secteur).
 2. **Tally** dépose la demande dans la base Notion « Demandes de mise à jour » (intégration native, gratuite).
-3. **Le robot GitHub** passe toutes les heures : il applique les demandes, reconstruit la page web et le PDF, puis les publie. Chaque demande reçoit dans Notion le statut « Appliquée » ou « Erreur » avec un message.
+3. **Le robot GitHub** est lancé par Make dès qu'un formulaire est envoyé (webhook Tally vers Make, puis appel GitHub) : il applique les demandes, reconstruit la page web et le PDF, puis les publie en quelques minutes. Chaque demande reçoit dans Notion le statut « Appliquée » ou « Erreur » avec un message. Un passage de sécurité a lieu chaque lundi matin ; une modification faite directement dans Notion se publie avec le bouton « Run workflow ».
 
 Aucun abonnement payant : Tally gratuit, Notion existant, GitHub gratuit (dépôt public).
 

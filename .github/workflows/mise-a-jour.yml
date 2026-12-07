@@ -1,9 +1,9 @@
 name: Mise à jour des cartes
 
 on:
+  workflow_dispatch:       # lancé par Make dès qu'une agence envoie le formulaire, ou à la main (« Run workflow »)
   schedule:
-    - cron: '11,41 * * * *'   # deux essais par heure, hors des minutes les plus chargées de GitHub
-  workflow_dispatch:       # bouton « Run workflow » pour forcer une mise à jour
+    - cron: '41 5 * * 1'   # filet de sécurité : chaque lundi vers 6 h 41 (heure de Paris), pour les modifications faites dans Notion
   push:
     branches: [main]
 
