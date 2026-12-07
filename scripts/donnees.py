@@ -108,7 +108,7 @@ def personnes(slug, dossier_photos):
         for page in interroger(CONFIG['notion']['interlocutrices'], {'property': 'Agence', 'select': {'equals': slug}}):
             p = proprietes(page)
             urls = fichiers(page['properties'].get('Photo', {}))
-            liste.append({'id': page['id'].replace('-', '')[:12], 'prenom': p.get('Prénom', ''),
+            liste.append({'id': page['id'].replace('-', ''), 'prenom': p.get('Prénom', ''),
                           'role': 'contact' if p.get('Rôle') == 'Contact' else 'rs',
                           'secteur': p.get('Secteur', ''), 'fonction': p.get('Fonction', '') or 'Responsable de secteur',
                           'titre': p.get('Titre du contact', ''), 'ordre': p.get('Ordre') or 99,
@@ -125,6 +125,9 @@ def personnes(slug, dossier_photos):
             src = p.get('photo')
             p['source_photo'] = str((local.parent / src).resolve()) if src else None
             liste.append(p)
+    ids = [p['id'] for p in liste]
+    if len(set(ids)) != len(ids):
+        raise SystemExit(f'{slug} : identifiants de personnes en double, publication arrêtée')
     for p in liste:
         p['photo'] = ''
         if p['autorisation'] and p['source_photo']:
