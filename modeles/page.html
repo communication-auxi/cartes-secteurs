@@ -131,7 +131,7 @@ footer p{font-size:14px;opacity:.9;max-width:70ch}
       <p class="kicker">{{SURTITRE}}</p>
       <h1>{{TITRE}}</h1>
       <p class="chapo">{{ACCROCHE_WEB}}</p>
-      <a class="dl" href="{{FICHIER_PDF}}" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Télécharger la version PDF</a>
+      <a class="dl" href="{{FICHIER_PDF}}?v={{VERSION}}" download="{{FICHIER_PDF}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg>Télécharger la version PDF</a>
     </div>
     <div class="search">
       <label for="q">Rechercher une commune</label>
@@ -252,7 +252,7 @@ $('q').addEventListener('keydown',e=>{const bs=[...$('sug').querySelectorAll('bu
 $('sug').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)pick(b.dataset.c)});
 document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('sug').innerHTML=''});
 
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;({agence:AGENCE,contacts:CONTACTS,secteurs:RS,ordre:ORDER,villes:TOWNS,departement:DEP,hors_secteur:HORS}=d);ORDER.forEach(k=>document.documentElement.style.setProperty('--'+k,RS[k].couleur));d.communes.forEach(c=>byCode[c.c]=c);drawMap();drawCards();panelDefault()})
+fetch('data.json?v={{VERSION}}').then(r=>r.json()).then(d=>{D=d;({agence:AGENCE,contacts:CONTACTS,secteurs:RS,ordre:ORDER,villes:TOWNS,departement:DEP,hors_secteur:HORS}=d);ORDER.forEach(k=>document.documentElement.style.setProperty('--'+k,RS[k].couleur));d.communes.forEach(c=>byCode[c.c]=c);drawMap();drawCards();panelDefault()})
   .catch(()=>{$('loading').textContent="La carte n'a pas pu se charger. Rechargez la page."});
 }
 

@@ -19,6 +19,7 @@ MODELES = RACINE / 'modeles'
 CONFIG = json.loads((RACINE / 'site.json').read_text(encoding='utf-8'))
 BASE_URL = os.environ.get('BASE_URL', CONFIG['base_url']).rstrip('/')
 DATE_MAJ = datetime.datetime.now(ZoneInfo('Europe/Paris')).strftime('%d/%m/%Y')
+VERSION = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d%H%M%S')  # évite d'afficher une version gardée en cache
 
 D = "font-family: 'League Spartan', 'Arial Narrow', sans-serif; font-weight: 800"
 OMBRE = 'box-shadow: 0 1px 2px rgba(26,26,26,.04), 0 8px 24px rgba(26,26,26,.06)'
@@ -286,12 +287,12 @@ def document_pdf(ag, geo, url):
 def page_web(ag, geo):
     ordre = [t['id'] for t in ag['secteurs']]
     secteurs = {t['id']: {'label': t['label'], 'couleur': t['couleur'],
-                          'people': [{'n': ag['personnes'][p]['prenom'], 'p': ('photos/' + ag['personnes'][p]['photo']) if ag['personnes'][p]['photo'] else '',
+                          'people': [{'n': ag['personnes'][p]['prenom'], 'p': ('photos/' + ag['personnes'][p]['photo'] + '?v=' + VERSION) if ag['personnes'][p]['photo'] else '',
                                       'tel': ag['personnes'][p].get('tel', ''), 'mail': ag['personnes'][p].get('mail', ''),
                                       'ts': ag['personnes'][p].get('tel_std', '')} for p in t['personnes']]}
                 for t in ag['secteurs']}
     contacts = [{'nom': ag['personnes'][c['personne']]['prenom'], 'role': ag['personnes'][c['personne']]['fonction'],
-                 'photo': ('photos/' + ag['personnes'][c['personne']]['photo']) if ag['personnes'][c['personne']]['photo'] else '',
+                 'photo': ('photos/' + ag['personnes'][c['personne']]['photo'] + '?v=' + VERSION) if ag['personnes'][c['personne']]['photo'] else '',
                  'tel': ag['personnes'][c['personne']].get('tel', '') if c.get('afficher_tel', True) else '', 'mail': ag['personnes'][c['personne']].get('mail', '')}
                 for c in ag.get('contacts', [])]
     data = {'W': geo['W'], 'H': geo['H'], 'outline': geo.get('outline', ''),
@@ -302,7 +303,7 @@ def page_web(ag, geo):
     t = (MODELES / 'page.html').read_text(encoding='utf-8')
     for k, v in {'TITRE': e(ag['titre']), 'SURTITRE': nbsp_dep(ag['surtitre']), 'ACCROCHE_WEB': e(ag['accroche_web']),
                  'ACCROCHE_EQUIPE': e(ag['accroche_equipe']), 'EXEMPLE_RECHERCHE': e(ag['exemple_recherche']),
-                 'FICHIER_PDF': e(ag['fichier_pdf']), 'DATE_MAJ': DATE_MAJ}.items():
+                 'FICHIER_PDF': e(ag['fichier_pdf']), 'DATE_MAJ': DATE_MAJ, 'VERSION': VERSION}.items():
         t = t.replace('{{' + k + '}}', v)
     if '{{' in t:
         raise SystemExit('Modèle web : balise non remplacée')
