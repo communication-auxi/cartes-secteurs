@@ -266,7 +266,7 @@ $('q').addEventListener('keydown',e=>{const bs=[...$('sug').querySelectorAll('bu
 $('sug').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)pick(b.dataset.c)});
 document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('sug').innerHTML=''});
 
-fetch('data.json?v={{VERSION}}').then(r=>r.json()).then(d=>{D=d;({agence:AGENCE,contacts:CONTACTS,secteurs:RS,ordre:ORDER,villes:TOWNS,departement:DEP,hors_secteur:HORS}=d);ORDER.forEach(k=>document.documentElement.style.setProperty('--'+k,RS[k].couleur));d.communes.forEach(c=>byCode[c.c]=c);drawMap();drawCards();panelDefault()})
+fetch('data.json?t='+Math.floor(Date.now()/60000)).then(r=>r.json()).then(d=>{D=d;if(d.version){const a=document.querySelector('a.dl');a.href=a.getAttribute('href').split('?')[0]+'?v='+d.version}({agence:AGENCE,contacts:CONTACTS,secteurs:RS,ordre:ORDER,villes:TOWNS,departement:DEP,hors_secteur:HORS}=d);ORDER.forEach(k=>document.documentElement.style.setProperty('--'+k,RS[k].couleur));d.communes.forEach(c=>byCode[c.c]=c);drawMap();drawCards();panelDefault()})
   .catch(()=>{$('loading').textContent="La carte n'a pas pu se charger. Rechargez la page."});
 }
 
