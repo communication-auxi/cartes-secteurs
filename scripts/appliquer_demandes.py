@@ -90,6 +90,8 @@ def appliquer(demande, modifs_communes):
     slug = cle(d.get('Agence', '')).replace(' ', '-')
     type_ = d.get('Type de demande', '')
     if not slug or not (RACINE / 'agences' / slug / 'agence.json').exists():
+        if not slug:
+            raise ValueError("formulaire ouvert sans le lien de l'agence (…?agence=…) : impossible de savoir quelle carte modifier.")
         raise ValueError(f"agence « {d.get('Agence', '')} » inconnue. Le formulaire doit être ouvert avec le lien de l'agence (…?agence=…).")
     gens = interroger(CONFIG['notion']['interlocutrices'], {'property': 'Agence', 'select': {'equals': slug}})
     aujourdhui = datetime.datetime.now(ZoneInfo('Europe/Paris')).date().isoformat()

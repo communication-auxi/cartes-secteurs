@@ -165,7 +165,8 @@ footer p{font-size:14px;opacity:.9;max-width:70ch}
 <script>
 {
 let AGENCE,CONTACTS,RS,ORDER,TOWNS,DEP,HORS;
-const av=(src,n)=>src?`<img src="${src}" alt="Photo de ${esc(n)}">`:`<span class="ini" role="img" aria-label="${esc(n)}">${esc(String(n).charAt(0))}</span>`;
+const deP=n=>(/^[aeiouhàâäéèêëîïôöûüœ]/i.test(String(n))?"d'":'de ')+n;
+const av=(src,n)=>src?`<img src="${src}" alt="Photo ${esc(deP(n))}">`:`<span class="ini" role="img" aria-label="${esc(n)}">${esc(String(n).charAt(0))}</span>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[-'’]/g,' ').replace(/\s+/g,' ').trim();
 const telHref=t=>{let d=String(t).replace(/\D/g,'');if(d.startsWith('33')&&d.length===11)d=d.slice(2);return 'tel:+33'+d.replace(/^0/,'');};
