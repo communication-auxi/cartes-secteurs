@@ -176,8 +176,12 @@ def format_tel(t):
     chiffres = re.sub(r'\D', '', t)
     if chiffres.startswith('0033'):
         chiffres = chiffres[2:]
+    if chiffres.startswith('330') and len(chiffres) == 12:     # « +33 06 12… » : indicatif ET zéro saisis
+        chiffres = chiffres[2:]
     if chiffres.startswith('33') and len(chiffres) == 11:
         chiffres = '0' + chiffres[2:]
+    if len(chiffres) == 9 and chiffres[0] in '123456789':      # « 6 12 34 56 78 » sans le zéro
+        chiffres = '0' + chiffres
     if len(chiffres) == 10 and chiffres.startswith('0'):
         return ' '.join(chiffres[i:i + 2] for i in range(0, 10, 2))
     return t
