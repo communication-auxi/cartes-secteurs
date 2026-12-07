@@ -70,6 +70,11 @@ def trouver_personne(gens, prenom, role=None):
     raise ValueError(f'« {prenom} » introuvable. Prénoms connus : {connus}.')
 
 
+def de(prenom):
+    """« de Cloé », « d'Agathe », « d'Hélène » : élision devant une voyelle ou un h."""
+    return ("d'" if cle(prenom[:1]) in tuple('aeiouh') and prenom else 'de ') + prenom
+
+
 def note_saisie(saisi, trouve):
     """Signale dans le message du robot qu'un prénom mal orthographié a été reconnu."""
     return '' if cle(saisi) == cle(trouve) else f' (prénom saisi : « {saisi.strip()} »)'
@@ -108,7 +113,7 @@ def appliquer(demande, modifs_communes):
             raise ValueError('aucune photo jointe.')
         prenom = donnees.texte(p['properties']['Prénom'])
         maj_page(p['id'], bloc_photo(prenom))
-        return f'Photo de {prenom} remplacée' + note_saisie(d.get('Personne concernée', ''), prenom) + '.'
+        return f'Photo {de(prenom)} remplacée' + note_saisie(d.get('Personne concernée', ''), prenom) + '.'
 
     if type_ == 'Modifier un téléphone ou un e-mail':
         p = trouver_personne(gens, d.get('Personne concernée', ''))
