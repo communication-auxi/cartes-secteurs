@@ -4,7 +4,7 @@
 Le PDF est rendu avec Chromium (Playwright). Aucune donnée n'est saisie ici :
 tout vient du fichier agence.json et du fond de carte geo/<departement>.json.
 """
-import asyncio, datetime, html, io, json, math, os, re, shutil, sys, unicodedata
+import asyncio, datetime, hashlib, hmac, html, io, json, math, os, re, shutil, sys, unicodedata
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -57,6 +57,7 @@ def charger(slug, dossier_photos):
     ag['agence']['sites'] = [{'nom': f"{l['nom']} ({dep})", 'tel': l['tel'], 'mail': l.get('mail', '')}
                              for l in ag.get('localisations', []) if l.get('tel')]
     for p in gens:
+        p['tel_direct'], p['mail_direct'] = p.get('tel') or '', p.get('mail') or ''   # avant le repli sur le standard
         s = sites.get(cle_tri(p.get('site') or ''))
         if p.get('site') and not s:
             print(f"  attention : site « {p['site']} » de {p['prenom']} absent des localisations")
@@ -284,6 +285,32 @@ def document_pdf(ag, geo, url):
             f'<body>{corps}</body></html>')
 
 
+# ---------------------------------------------------------------- page « Gérer ma carte »
+def cle_gestion(slug):
+    """Fin d'adresse secrète de la page « Gérer ma carte » : impossible à deviner sans la clé Notion du robot
+    (le dépôt est public). Si cette clé est renouvelée, l'adresse change : les nouveaux liens apparaissent
+    dans la page Notion « Liens de gestion des agences »."""
+    return hmac.new(os.environ['NOTION_TOKEN'].encode(), f'gestion:{slug}'.encode(), hashlib.sha256).hexdigest()[:16]
+
+
+def page_gestion(ag, slug, formulaire, url):
+    def fiche(p, role):
+        return {'n': p['prenom'], 'role': role, 'photo': ('../photos/' + p['photo'] + '?v=' + VERSION) if p['photo'] else '',
+                'tel': p['tel_direct'], 'mail': p['mail_direct'], 'masque': bool(p.get('masquer_tel')),
+                'tel_std': p['tel'] if not p['tel_direct'] else '', 'mail_std': p['mail'] if not p['mail_direct'] else ''}
+    donnees_g = {'agence_id': slug, 'formulaire': f'https://tally.so/r/{formulaire}', 'carte': url,
+                 'secteurs': [{'couleur': t['couleur'], 'communes': sum(1 for v in ag['communes'].values() if v == t['id']),
+                               'personnes': [fiche(ag['personnes'][p], 'Responsable de secteur') for p in t['personnes']]}
+                              for t in ag['secteurs']],
+                 'contacts': [fiche(ag['personnes'][c['personne']], ag['personnes'][c['personne']]['fonction']) for c in ag['contacts']]}
+    t = (MODELES / 'gestion.html').read_text(encoding='utf-8')
+    for k, v in {'AGENCE': nbsp_dep(ag['agence']['nom']), 'CARTE': e(url)}.items():
+        t = t.replace('{{' + k + '}}', v)
+    if '{{' in t:
+        raise SystemExit('Modèle de gestion : balise non remplacée')
+    return t, donnees_g
+
+
 # ---------------------------------------------------------------- page web
 def page_web(ag, geo):
     ordre = [t['id'] for t in ag['secteurs']]
@@ -332,7 +359,7 @@ async def rendre_pdf(html_path, pdf_path, apercus=None):
         await b.close()
 
 
-def construire(slug):
+def construire(slug, formulaire=''):
     travail = RACINE / 'build' / slug
     if travail.exists():
         shutil.rmtree(travail)
@@ -351,6 +378,13 @@ def construire(slug):
     apercu = travail / 'apercu.png' if os.environ.get('APERCU') else None
     asyncio.run(rendre_pdf(travail / 'impression.html', sortie / ag['fichier_pdf'], apercu))
     print(f'{slug} : page web et PDF construits ({len(ag["communes"])} communes) -> {url}')
+    if formulaire and donnees.notion_actif():
+        dossier = sortie / f'gerer-{cle_gestion(slug)}'
+        dossier.mkdir()
+        page, donnees_g = page_gestion(ag, slug, formulaire, url)
+        (dossier / 'index.html').write_text(page, encoding='utf-8')
+        (dossier / 'donnees.json').write_text(json.dumps(donnees_g, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+        print(f'{slug} : page « Gérer ma carte » construite')
 
 
 def main():
@@ -366,10 +400,18 @@ def main():
     (PUBLIC / 'index.html').write_text(
         '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
         f'<meta http-equiv="refresh" content="0; url={CONFIG["site_web"]}"><title>Réseau AUXI\'life</title></head><body></body></html>', encoding='utf-8')
+    formulaire = ''
+    if donnees.notion_actif():
+        try:
+            formulaire = donnees.formulaire_tally()
+        except Exception as ex:
+            print(f'::warning::Page Notion « Liens de gestion des agences » illisible ({ex}).')
+        if not formulaire:
+            print("::warning::Lien du formulaire introuvable dans la page Notion « Liens de gestion des agences » : les pages « Gérer ma carte » ne sont pas construites.")
     en_erreur = []
     for slug in agences:   # une agence en échec ne bloque jamais la publication des autres
         try:
-            construire(slug)
+            construire(slug, formulaire)
         except (Exception, SystemExit) as ex:
             en_erreur.append(slug)
             print(f'::error::{slug} : construction impossible ({ex}). La version déjà en ligne est conservée.')
@@ -378,6 +420,17 @@ def main():
             except Exception as ex2:   # jamais publiée : on ne met surtout pas en ligne une page à moitié construite
                 shutil.rmtree(PUBLIC / slug, ignore_errors=True)
                 print(f'::warning::{slug} : aucune version précédente récupérée ({ex2.__class__.__name__}).')
+    if formulaire:
+        liens = []
+        for slug in agences:
+            ag = json.loads((RACINE / 'agences' / slug / 'agence.json').read_text(encoding='utf-8'))
+            if (PUBLIC / slug / f'gerer-{cle_gestion(slug)}').exists():
+                liens.append((html.unescape(ag['agence']['nom']), f'{BASE_URL}/{slug}/gerer-{cle_gestion(slug)}/'))
+        try:
+            if donnees.publier_liens(liens):
+                print('Liens « Gérer ma carte » mis à jour dans Notion.')
+        except Exception as ex:
+            print(f'::warning::Liens « Gérer ma carte » non écrits dans Notion ({ex}).')
     sortie = os.environ.get('GITHUB_OUTPUT')
     if sortie:
         with open(sortie, 'a', encoding='utf-8') as f:
@@ -401,6 +454,13 @@ def restaurer(slug):
         r = requests.get(base + 'photos/' + nom, timeout=60)
         if r.ok:
             (sortie / 'photos' / nom).write_bytes(r.content)
+    if donnees.notion_actif():   # la page « Gérer ma carte » reste elle aussi disponible
+        dossier = f'gerer-{cle_gestion(slug)}/'
+        pages = {n: requests.get(base + dossier + n, timeout=60) for n in ('index.html', 'donnees.json')}
+        if all(r.ok for r in pages.values()):
+            (sortie / dossier).mkdir()
+            for n, r in pages.items():
+                (sortie / dossier / n).write_bytes(r.content)
 
 
 if __name__ == '__main__':

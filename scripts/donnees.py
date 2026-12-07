@@ -185,3 +185,45 @@ def format_tel(t):
     if len(chiffres) == 10 and chiffres.startswith('0'):
         return ' '.join(chiffres[i:i + 2] for i in range(0, 10, 2))
     return t
+
+
+# ------------------------------------------------------------------ page Notion des liens de gestion
+def blocs(page):
+    res, suite = [], ''
+    while True:
+        r = requete('GET', f'/blocks/{page}/children?page_size=100' + (f'&start_cursor={suite}' if suite else ''))
+        res += r['results']
+        if not r.get('has_more'):
+            return res
+        suite = r['next_cursor']
+
+
+def texte_bloc(b):
+    return ''.join(x.get('plain_text', '') for x in b.get(b['type'], {}).get('rich_text', []))
+
+
+def formulaire_tally():
+    """Identifiant du formulaire Tally des agences. Il n'est jamais écrit dans ce dépôt public :
+    le robot le lit dans la page Notion « Liens de gestion des agences »."""
+    for b in blocs(CONFIG['notion']['liens_gestion']):
+        m = re.search(r'tally\.so/r/([A-Za-z0-9]+)', json.dumps(b.get(b['type'], {}), ensure_ascii=False))
+        if m:
+            return m.group(1)
+    return ''
+
+
+def publier_liens(liens):
+    """Tient à jour, dans la page Notion « Liens de gestion des agences », la liste à puces
+    des pages « Gérer ma carte » (une par agence). Le reste de la page n'est jamais touché."""
+    page = CONFIG['notion']['liens_gestion']
+    existants = [b for b in blocs(page) if b['type'] == 'bulleted_list_item']
+    voulus = [f'{nom} : {url}' for nom, url in liens]
+    if [texte_bloc(b) for b in existants] == voulus:
+        return False
+    for b in existants:
+        requete('DELETE', f"/blocks/{b['id']}")
+    requete('PATCH', f'/blocks/{page}/children', json={'children': [
+        {'object': 'block', 'type': 'bulleted_list_item', 'bulleted_list_item': {'rich_text': [
+            {'type': 'text', 'text': {'content': f'{nom} : '}},
+            {'type': 'text', 'text': {'content': url, 'link': {'url': url}}}]}} for nom, url in liens]})
+    return True

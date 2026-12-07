@@ -120,16 +120,11 @@ def appliquer(demande, modifs_communes):
     if type_ == 'Modifier un téléphone ou un e-mail':
         p = trouver_personne(gens, d.get('Personne concernée', ''))
         prenom = donnees.texte(p['properties']['Prénom'])
-        props, faits = {}, []
-        if tel:
-            props['Téléphone'] = {'phone_number': tel}
-            faits.append(f'téléphone {tel}')
-        if mail:
-            props['E-mail'] = {'email': mail}
-            faits.append(f'e-mail {mail}')
-        if not props:
-            raise ValueError('ni téléphone ni e-mail renseigné.')
-        maj_page(p['id'], props)
+        # Le formulaire arrive déjà rempli avec les coordonnées actuelles (page « Gérer ma carte ») :
+        # ce qui est envoyé est l'état voulu. Un champ laissé vide fait afficher le standard
+        # ou l'e-mail de l'agence, comme l'indique le formulaire.
+        maj_page(p['id'], {'Téléphone': {'phone_number': tel or None}, 'E-mail': {'email': mail or None}})
+        faits = [f'téléphone {tel}' if tel else "standard de l'agence", f'e-mail {mail}' if mail else "e-mail de l'agence"]
         return f'{prenom} : ' + ' et '.join(faits) + note_saisie(d.get('Personne concernée', ''), prenom) + '.'
 
     if type_ == 'Remplacer une responsable de secteur':

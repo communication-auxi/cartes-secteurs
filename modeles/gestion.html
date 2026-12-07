@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gérer ma carte · {{AGENCE}}</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../brand/picto-orange.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:'Assistant';font-weight:400;font-display:swap;src:url('../../fonts/assistant-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'Assistant';font-weight:600;font-display:swap;src:url('../../fonts/assistant-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Assistant';font-weight:700;font-display:swap;src:url('../../fonts/assistant-latin-700-normal.woff2') format('woff2')}
+@font-face{font-family:'League Spartan';font-weight:800;font-display:swap;src:url('../../fonts/league-spartan-latin-800-normal.woff2') format('woff2')}
+/* Page privée d'une agence : voir l'existant, puis ouvrir le formulaire déjà rempli. Même charte que la carte. */
+:root{--orange:#e84e24;--orange-100:#fbeae4;--orange-300:#f3a186;--accent:#c33c17;--blue:#3d6379;--blue-100:#e7edf1;--blue-700:#2b4859;
+--cream:#f4efe8;--white:#fff;--ink:#1a1a1a;--muted:#4a4a4a;--g300:#d8d3cc;--g200:#e8e4dd;
+--shadow:0 1px 2px rgba(26,26,26,.04),0 8px 24px rgba(26,26,26,.06);
+--display:"League Spartan","Arial Narrow",sans-serif;--text:Assistant,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--white);color:var(--ink);font:17px/1.6 var(--text)}
+h1,h2,h3{font-family:var(--display);font-weight:800;color:var(--blue);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:48px}h2{font-size:30px}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:none;box-shadow:0 0 0 3px var(--orange-300);border-radius:8px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(24px,5vw,64px)}
+.top{padding:32px 0 64px}
+.brand{display:flex;align-items:center;gap:16px;margin-bottom:56px}.logo{display:block;height:48px;width:auto}
+.sig{padding-left:16px;border-left:1px solid var(--g300);font-size:14px;font-weight:600;line-height:1.35;color:var(--blue)}
+.kicker{font:700 15px/1.4 var(--text);color:var(--accent);margin-bottom:16px}
+.intro{font-size:20px;color:var(--muted);margin-top:24px;max-width:760px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:11px 22px;border-radius:50px;font:700 16px/1.2 var(--text);cursor:pointer;text-align:center}
+.btn.primary{background:var(--blue);color:#fff}.btn.primary:hover{background:var(--blue-700)}
+.btn.secondary{border:1.5px solid var(--blue);color:var(--blue);background:var(--white)}.btn.secondary:hover{background:var(--blue-100)}
+.btn:focus-visible{box-shadow:0 0 0 3px var(--orange-300);border-radius:50px}
+.sec{padding:56px 0}.alt{background:var(--cream)}
+.sec .lead{color:var(--muted);margin-top:12px;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px;margin-top:32px}
+.card{background:var(--white);border:1px solid var(--g200);border-radius:14px;padding:24px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:20px}
+.who{display:flex;align-items:center;gap:16px}
+.who img,.who .ini{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;border:5px solid var(--c,var(--g300))}
+.ini{display:flex;align-items:center;justify-content:center;background:var(--cream);color:var(--blue);font:800 34px/1 var(--display)}
+.nm{font:800 24px/1.15 var(--display);color:var(--blue)}
+.role{font-size:15px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);margin-top:4px}.chip i{width:14px;height:14px;border-radius:4px;background:var(--c)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:16px}
+dt{color:var(--muted)}dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+dd small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.do{display:flex;flex-direction:column;gap:10px;margin-top:auto}
+.do .row{display:flex;flex-wrap:wrap;gap:10px}.do .row .btn{flex:1 1 auto;padding:10px 16px;font-size:15px;white-space:nowrap}
+.communes{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 32px}
+.communes p{max-width:640px}
+footer{background:var(--blue-700);color:#fff;padding:32px 0;font-size:15px}
+footer a{color:#fff;font-weight:700}
+.loading{padding:40px 0;color:var(--muted)}
+@media(max-width:767px){h1{font-size:34px}h2{font-size:26px}.intro{font-size:17px}body{font-size:16px}.brand{margin-bottom:32px}.top{padding:24px 0 48px}.sec{padding:44px 0}.actions .btn{width:100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><img class="logo" src="../../brand/logo-quadri.png" alt="Réseau AUXI'life"><p class="sig">Expert de l'aide à domicile<br>Spécialiste du handicap</p></div>
+  <p class="kicker">{{AGENCE}}</p>
+  <h1>Gérer ma carte des secteurs</h1>
+  <p class="intro">Une information a changé ? Cliquez sur le bouton de la personne concernée : le formulaire s'ouvre déjà rempli. Corrigez ce qui change puis envoyez. La carte en ligne et le PDF se mettent à jour en quelques minutes.</p>
+  <div class="actions"><a class="btn secondary" href="{{CARTE}}" target="_blank" rel="noopener">Voir la carte en ligne</a></div>
+</div></header>
+
+<main>
+<section class="sec alt"><div class="wrap">
+  <h2>Les responsables de secteur</h2>
+  <div class="grid" id="rs"><p class="loading">Chargement…</p></div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+  <div class="communes">
+    <div><h2>Les communes</h2><p class="lead">Une commune change de responsable de secteur, ou ne fait plus partie de votre zone ?</p></div>
+    <a class="btn primary" id="communes" href="#" target="_blank" rel="noopener">Réattribuer des communes</a>
+  </div>
+</div></section>
+
+<section class="sec alt" id="bloc-contacts"><div class="wrap">
+  <h2>Direction et contact administratif</h2>
+  <div class="grid" id="contacts"></div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><p>Page réservée à votre agence : ne la transmettez pas aux partenaires. Une question ? <a href="mailto:communication@auxilife.fr">communication@auxilife.fr</a></p></div></footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+fetch('donnees.json?t='+Math.floor(Date.now()/60000)).then(r=>r.json()).then(G=>{
+  const lien=p=>G.formulaire+'?'+Object.entries(Object.assign({agence:G.agence_id},p)).map(([k,v])=>k+'='+encodeURIComponent(v||'')).join('&');
+  $('communes').href=lien({type:'Réattribuer des communes'});
+  const photo=(x,c)=>x.photo?`<img src="${esc(x.photo)}" alt="" style="--c:${c}">`:`<span class="ini" style="--c:${c}" aria-hidden="true">${esc(x.n.charAt(0))}</span>`;
+  const coords=x=>`<dl><dt>Téléphone</dt><dd>${x.tel?esc(x.tel)+(x.masque?'<small>non affiché sur la carte</small>':''):`Standard de l'agence${x.tel_std?'<small>'+esc(x.tel_std)+'</small>':''}`}</dd>
+    <dt>E-mail</dt><dd>${x.mail?esc(x.mail):`E-mail de l'agence${x.mail_std?'<small>'+esc(x.mail_std)+'</small>':''}`}</dd></dl>`;
+  const carte=(x,c,sous,rs)=>`<article class="card"><div class="who">${photo(x,c)}<div><div class="nm">${esc(x.n)}</div><div class="role">${esc(x.role)}</div>${sous}</div></div>${coords(x)}
+    <div class="do"><a class="btn primary" target="_blank" rel="noopener" href="${esc(lien({type:'Modifier un téléphone ou un e-mail',personne:x.n,tel:x.tel,mail:x.mail}))}">Modifier les coordonnées</a>
+    <div class="row"><a class="btn secondary" target="_blank" rel="noopener" href="${esc(lien({type:'Changer une photo',personne:x.n}))}">Changer la photo</a>${rs?`<a class="btn secondary" target="_blank" rel="noopener" href="${esc(lien({type:'Remplacer une responsable de secteur',personne:x.n}))}">Remplacer</a>`:''}</div></div></article>`;
+  $('rs').innerHTML=G.secteurs.flatMap(s=>s.personnes.map(x=>carte(x,s.couleur,`<div class="chip" style="--c:${s.couleur}"><i></i>${s.communes} communes</div>`,true))).join('');
+  $('contacts').innerHTML=G.contacts.map(x=>carte(x,'var(--g300)','',false)).join('');
+  if(!G.contacts.length)$('bloc-contacts').hidden=true;
+}).catch(()=>{$('rs').innerHTML='<p class="loading">La page n\'a pas pu se charger. Rechargez-la.</p>'});
+</script>
+</body>
+</html>
