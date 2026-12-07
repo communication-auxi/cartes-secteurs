@@ -42,8 +42,9 @@ a{color:var(--accent)}a:hover{color:var(--orange)}
 .top{padding:32px 0 80px}
 .brand{display:flex;align-items:center;gap:16px;margin-bottom:64px}.logo{display:block;height:48px;width:auto}
 .sig{padding-left:16px;border-left:1px solid var(--g300);font-size:14px;font-weight:600;line-height:1.35;color:var(--blue);white-space:nowrap}
-.hero{max-width:680px}
-.hero .chapo{margin-top:24px;max-width:600px}
+.hero .chapo{margin-top:24px;max-width:960px}
+.hero .chapo br.l{display:none}
+@media(min-width:1100px){.hero .chapo br.l{display:inline}}
 .search{position:relative;margin-top:40px;max-width:600px}
 .search label{display:block;font-weight:700;margin-bottom:10px}
 .field{position:relative}
@@ -141,7 +142,7 @@ footer p{font-size:14px;opacity:.9;max-width:70ch}
   <div class="hero">
     <p class="kicker">{{SURTITRE}}</p>
     <h1>{{TITRE}}</h1>
-    <p class="chapo">{{ACCROCHE_WEB}}</p>
+    <p class="chapo">{{ACCROCHE_WEB_HERO}}</p>
     <div class="search">
       <label for="q">Rechercher une commune</label>
       <div class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" autocomplete="off" placeholder="{{EXEMPLE_RECHERCHE}}" aria-controls="sug" aria-autocomplete="list"></div>

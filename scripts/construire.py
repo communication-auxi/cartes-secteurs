@@ -302,7 +302,7 @@ def page_web(ag, geo):
             'villes': {v[0]: [v[1], v[2]] for v in ag.get('villes_carte_web', [])},
             'departement': ag['departement'], 'hors_secteur': ag['message_hors_secteur']}
     t = (MODELES / 'page.html').read_text(encoding='utf-8')
-    for k, v in {'TITRE': e(ag['titre']), 'SURTITRE': nbsp_dep(ag['surtitre']), 'ACCROCHE_WEB': e(ag['accroche_web']),
+    for k, v in {'TITRE': e(ag['titre']), 'SURTITRE': nbsp_dep(ag['surtitre']), 'ACCROCHE_WEB': e(ag['accroche_web']), 'ACCROCHE_WEB_HERO': e(ag['accroche_web']).replace('? ', '?<br class="l"> ', 1),
                  'ACCROCHE_EQUIPE': e(ag['accroche_equipe']), 'EXEMPLE_RECHERCHE': e(ag['exemple_recherche']),
                  'FICHIER_PDF': e(ag['fichier_pdf']), 'DATE_MAJ': DATE_MAJ, 'VERSION': VERSION}.items():
         t = t.replace('{{' + k + '}}', v)
