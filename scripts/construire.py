@@ -190,13 +190,13 @@ def page1(ag, geo, url):
 
 
 # ---------------------------------------------------------------- PDF page 2
-def bloc_coord(val, repli=''):
-    """Coordonnée directe ; à défaut, le standard de l'agence (jamais de mention « à compléter » sur un support public)."""
-    if val:
-        return f'<p style="margin: 0; font-size: 15px; font-weight: 600; color: #c33c17">{e(val)}</p>'
-    if repli:
-        return f'<p style="margin: 0; font-size: 15px; color: #4a4a4a">Standard : <b style="font-weight: 600; color: #c33c17">{e(repli)}</b></p>'
-    return ''
+def bloc_coord(val, repli='', lib='Tél.', a_la_ligne=False):
+    """Coordonnée directe ; à défaut, le standard de l'agence (jamais de mention « à compléter » sur un support public).
+    Toujours précédée de son libellé : « Tél. : » ou « E-mail : »."""
+    v = val or repli
+    if not v:
+        return ''
+    return f'<p style="margin: 0; font-size: 15px; line-height: 1.35; color: #4a4a4a">{lib}&nbsp;:{"<br>" if a_la_ligne else " "}<b style="font-weight: 600; color: #c33c17; white-space: nowrap">{e(v)}</b></p>'
 
 
 def encadre_standards(ag):
@@ -205,9 +205,9 @@ def encadre_standards(ag):
         tel = sites[0]['tel'] if sites else ag['agence']['tel']
         return (f'<div style="background: #2b4859; color: #ffffff; border-radius: 12px; padding: 16px 24px; flex: none">'
                 f'<p style="margin: 0; font-size: 14px; opacity: 0.9">Standard de l\'agence</p>'
-                f'<p style="margin: 2px 0 0; {D}; font-size: 32px; line-height: 1.1; letter-spacing: -0.01em">{e(tel)}</p></div>')
+                f'<p style="margin: 2px 0 0; {D}; font-size: 32px; line-height: 1.1; letter-spacing: -0.01em"><span style="font-family: Assistant, Arial, sans-serif; font-weight: 400; font-size: 16px; letter-spacing: 0">Tél.&nbsp;: </span>{e(tel)}</p></div>')
     lignes = ''.join(f'<p style="margin: 6px 0 0; display: flex; justify-content: space-between; gap: 18px; font-size: 15px; white-space: nowrap">'
-                     f'<span style="opacity: 0.9">{e(s["nom"])}</span><b style="{D}; font-size: 19px; font-weight: 700">{e(s["tel"])}</b></p>' for s in sites)
+                     f'<span style="opacity: 0.9">{e(s["nom"])}</span><span><span style="opacity: 0.9">Tél.&nbsp;: </span><b style="{D}; font-size: 19px; font-weight: 700">{e(s["tel"])}</b></span></p>' for s in sites)
     return (f'<div style="background: #2b4859; color: #ffffff; border-radius: 12px; padding: 14px 22px 16px; flex: none">'
             f'<p style="margin: 0; font-size: 14px; font-weight: 700; opacity: 0.9">Standards des agences</p>{lignes}</div>')
 
@@ -227,12 +227,13 @@ def page2(ag):
                        f'{duo}<div style="height: 16px; flex: none"></div>'
                        f'<div style="width: 100%; border-top: 1px solid #e8e4dd; margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">'
                        + (f'<p style="margin: 0; font-size: 13px; color: #4a4a4a">{e(p["tel_std"])}</p>' if p.get('tel_std') else '')
-                       + f'{bloc_coord(p.get("tel"), ag["agence"]["tel"])}{bloc_coord(p.get("mail"), ag["agence"].get("mail", ""))}</div></div>')
+                       + f'{bloc_coord(p.get("tel"), ag["agence"]["tel"])}{bloc_coord(p.get("mail"), ag["agence"].get("mail", ""), "E-mail", True)}</div></div>')
     n = sum(len(t['personnes']) for t in ag['secteurs'])
     contacts = ''
     for i, c in enumerate(ag.get('contacts', [])):
         p = ag['personnes'][c['personne']]
-        coord = ' · '.join(x for x in (p.get('tel') if c.get('afficher_tel', True) else '', p.get('mail')) if x)
+        coord = ' · '.join(x for x in (('Tél.\u00a0: ' + p['tel']) if p.get('tel') and c.get('afficher_tel', True) else '',
+                                        ('E-mail\u00a0: ' + p['mail']) if p.get('mail') else '') if x)
         if i:
             contacts += '<div style="width: 1px; align-self: stretch; margin: 28px 0; background: #d8d3cc; flex: none"></div>'
         contacts += (f'<div style="display: flex; align-items: center; gap: 18px; min-width: 0">'
@@ -264,7 +265,7 @@ def page3(ag, geo, url):
     grille = ('<div style="position: absolute; left: 42px; right: 42px; top: 122px; display: flex; justify-content: space-between">'
               + ''.join('<ul style="list-style: none; margin: 0; padding: 0; line-height: 17px">' + ''.join(ligne(c, i) for i, c in enumerate(col)) + '</ul>' for col in cols)
               + '</div>')
-    aide = (f'{nb} communes de A à Z · Hors secteur : {e(ag["agence"]["tel"])} · Recherche par code postal sur la '
+    aide = (f'{nb} communes de A à Z · Hors secteur, tél.&nbsp;: {e(ag["agence"]["tel"])} · Recherche par code postal sur la '
             f'<a href="{e(url)}" style="color: #c33c17; font-weight: 600">carte en ligne</a>')
     tete = entete(ag['surtitre'], 'Index des communes', '', 'h2', 30).replace(
         '</h2></div>', f'</h2><p style="margin: 6px 0 0; font-size: 14px; color: #4a4a4a">{aide}</p></div>', 1)

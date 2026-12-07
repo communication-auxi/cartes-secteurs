@@ -95,8 +95,8 @@ fetch('donnees.json?t='+Math.floor(Date.now()/60000)).then(r=>r.json()).then(G=>
   const lien=p=>G.formulaire+'?'+Object.entries(Object.assign({agence:G.agence_id},p)).map(([k,v])=>k+'='+encodeURIComponent(v||'')).join('&');
   $('communes').href=lien({type:'Réattribuer des communes'});
   const photo=(x,c)=>x.photo?`<img src="${esc(x.photo)}" alt="" style="--c:${c}">`:`<span class="ini" style="--c:${c}" aria-hidden="true">${esc(x.n.charAt(0))}</span>`;
-  const coords=x=>`<dl><dt>Téléphone</dt><dd>${x.tel?esc(x.tel)+(x.masque?'<small>non affiché sur la carte</small>':''):`Standard de l'agence${x.tel_std?'<small>'+esc(x.tel_std)+'</small>':''}`}</dd>
-    <dt>E-mail</dt><dd>${x.mail?esc(x.mail):`E-mail de l'agence${x.mail_std?'<small>'+esc(x.mail_std)+'</small>':''}`}</dd></dl>`;
+  const coords=x=>`<dl><dt>Tél.&nbsp;:</dt><dd>${x.tel?esc(x.tel)+(x.masque?'<small>non affiché sur la carte</small>':''):`Standard de l'agence${x.tel_std?'<small>'+esc(x.tel_std)+'</small>':''}`}</dd>
+    <dt>E-mail&nbsp;:</dt><dd>${x.mail?esc(x.mail):`E-mail de l'agence${x.mail_std?'<small>'+esc(x.mail_std)+'</small>':''}`}</dd></dl>`;
   const carte=(x,c,sous,rs)=>`<article class="card"><div class="who">${photo(x,c)}<div><div class="nm">${esc(x.n)}</div><div class="role">${esc(x.role)}</div>${sous}</div></div>${coords(x)}
     <div class="do"><a class="btn primary" target="_blank" rel="noopener" href="${esc(lien({type:'Modifier un téléphone ou un e-mail',personne:x.n,tel:x.tel,mail:x.mail}))}">Modifier les coordonnées</a>
     <div class="row"><a class="btn secondary" target="_blank" rel="noopener" href="${esc(lien({type:'Changer une photo',personne:x.n}))}">Changer la photo</a>${rs?`<a class="btn secondary" target="_blank" rel="noopener" href="${esc(lien({type:'Remplacer une responsable de secteur',personne:x.n}))}">Remplacer</a>`:''}</div></div></article>`;
