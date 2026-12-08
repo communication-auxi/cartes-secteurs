@@ -54,6 +54,7 @@ a{color:var(--accent)}a:hover{color:var(--orange)}
 .search input::placeholder{color:var(--legal)}
 #sug{list-style:none;margin:6px 0 0;padding:6px;position:absolute;left:0;right:0;z-index:5;background:var(--white);border:1px solid var(--g200);border-radius:12px;box-shadow:var(--shadow)}
 #sug:empty{display:none}
+#sug .vide{padding:10px 12px;line-height:1.45;color:var(--ink)}#sug .vide a{font-weight:700;white-space:nowrap}
 #sug button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:12px;width:100%;padding:10px 12px;border-radius:8px;cursor:pointer;min-height:44px;align-items:center}
 #sug button[aria-selected=true],#sug button:hover{background:var(--cream)}
 #sug small{color:var(--muted);white-space:nowrap;font-size:14px}
@@ -201,7 +202,7 @@ function panelDefault(){
 }
 function drawLegend(){
   $('legende').innerHTML=ORDER.map(k=>`<li><button type="button" data-k="${k}" aria-pressed="${focus===k}" style="--c:var(--${k})"><span class="sw"></span><span>${esc(RS[k].label)}</span><span class="n">${count(k)} communes</span></button></li>`).join('')
-    +`<li><button type="button" disabled style="--c:var(--off);cursor:default"><span class="sw off"></span><span>Hors secteur</span></button></li>`;
+    +`<li><button type="button" disabled style="--c:var(--off);cursor:default"><span class="sw off"></span><span>Autres communes : nous consulter</span></button></li>`;
   $('legende').querySelectorAll('button[data-k]').forEach(b=>b.addEventListener('click',()=>setFocus(focus===b.dataset.k?null:b.dataset.k)));
 }
 function panelCommune(c){
@@ -263,7 +264,7 @@ function search(){
   const digits=/^\d+$/.test(q);
   const hits=D.communes.filter(c=>digits?c.cp.replace(/\s/g,'').includes(q):norm(c.n).includes(q))
     .sort((a,b)=>(norm(b.n).startsWith(q)-norm(a.n).startsWith(q))||a.n.localeCompare(b.n,'fr')).slice(0,8);
-  ul.innerHTML=hits.length?hits.map((c,i)=>`<li><button type="button" role="option" data-c="${c.c}" aria-selected="${i===0}">${esc(c.n)}<small>${esc(c.cp)} · ${c.r?esc(RS[c.r].label):'hors secteur'}</small></button></li>`).join(''):'<li><button type="button" disabled>Aucune commune trouvée</button></li>';
+  ul.innerHTML=hits.length?hits.map((c,i)=>`<li><button type="button" role="option" data-c="${c.c}" aria-selected="${i===0}">${esc(c.n)}<small>${esc(c.cp)} · ${c.r?esc(RS[c.r].label):'nous consulter'}</small></button></li>`).join(''):`<li class="vide">Vous ne trouvez pas votre commune ? Appelez-nous${AGENCE&&AGENCE.tel?` au <a href="${telHref(AGENCE.tel)}">${esc(AGENCE.tel)}</a>`:''} : nous chercherons ensemble une solution.</li>`;
 }
 function pick(code){$('q').value=byCode[code].n;$('sug').innerHTML='';setFocus(null);select(code);if(window.innerWidth>900)document.querySelector('main').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
 $('q').addEventListener('input',search);

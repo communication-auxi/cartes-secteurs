@@ -179,7 +179,7 @@ def page1(ag, geo, url):
     bande = (f'<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: #f4efe8; display: flex; align-items: center; justify-content: space-between; padding: 0 48px; box-sizing: border-box">'
              f'<div style="display: flex; align-items: center; gap: 28px; font-size: 15px; color: #1a1a1a">'
              f'<span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #2b4859; display: inline-block"></span>Localisation des agences</span>'
-             f'<span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 16px; height: 16px; border-radius: 4px; background: #ffffff; border: 1px solid #d8d3cc; box-sizing: border-box; display: inline-block"></span>Hors secteur : <b style="font-weight: 700">{e(ag["agence"]["tel"])}</b></span></div>'
+             f'<span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 16px; height: 16px; border-radius: 4px; background: #ffffff; border: 1px solid #d8d3cc; box-sizing: border-box; display: inline-block"></span>Autres communes : nous consulter au <b style="font-weight: 700">{e(ag["agence"]["tel"])}</b></span></div>'
              f'<a href="{e(url)}" style="display: flex; align-items: center; gap: 12px; text-decoration: none">{qr}'
              f'<span style="display: inline-flex; align-items: center; gap: 8px; background: #c33c17; color: #ffffff; border-radius: 50px; padding: 8px 16px; font-size: 15px; font-weight: 700">Chercher une commune en ligne'
              f'<svg viewBox="0 0 16 16" style="width: 14px; height: 14px" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></a></div>')
@@ -264,7 +264,7 @@ def page3(ag, geo, url):
     grille = ('<div style="position: absolute; left: 42px; right: 42px; top: 122px; display: flex; justify-content: space-between">'
               + ''.join('<ul style="list-style: none; margin: 0; padding: 0; line-height: 17px">' + ''.join(ligne(c, i) for i, c in enumerate(col)) + '</ul>' for col in cols)
               + '</div>')
-    aide = (f'{nb} communes de A à Z · Hors secteur, tél.&nbsp;: {e(ag["agence"]["tel"])} · Recherche par code postal sur la '
+    aide = (f'{nb} communes de A à Z · Autres communes : nous consulter au {e(ag["agence"]["tel"])} · Recherche par code postal sur la '
             f'<a href="{e(url)}" style="color: #c33c17; font-weight: 600">carte en ligne</a>')
     tete = entete(ag['surtitre'], 'Index des communes', '', 'h2', 30).replace(
         '</h2></div>', f'</h2><p style="margin: 6px 0 0; font-size: 14px; color: #4a4a4a">{aide}</p></div>', 1)
