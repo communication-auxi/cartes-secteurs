@@ -397,6 +397,8 @@ def main():
         shutil.rmtree(PUBLIC / 'fonts')
     shutil.copytree(MODELES / 'fonts', PUBLIC / 'fonts')
     (PUBLIC / '.nojekyll').write_text('')
+    (PUBLIC / 'mentions-legales').mkdir(exist_ok=True)
+    shutil.copyfile(MODELES / 'mentions.html', PUBLIC / 'mentions-legales' / 'index.html')
     (PUBLIC / 'index.html').write_text(
         '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
         f'<meta http-equiv="refresh" content="0; url={CONFIG["site_web"]}"><title>Réseau AUXI\'life</title></head><body></body></html>', encoding='utf-8')
