@@ -3,3 +3,5 @@ pillow-heif
 playwright
 requests
 segno
+opencv-python-headless>=4.10,<5
+numpy

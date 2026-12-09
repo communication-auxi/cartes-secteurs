@@ -96,15 +96,78 @@ def proprietes(page):
 
 
 # ------------------------------------------------------------------ photos
+PROPORTION_VISAGE = 0.46   # largeur du visage / côté de la photo : le même cadrage pour toutes les interlocutrices
+HAUTEUR_VISAGE = 0.45      # centre du visage placé à 45 % du haut de la photo
+FOND_MAX = 0.10            # fond ajouté au plus sur 10 % du côté quand la photo manque de marge ; au-delà, on resserre
+
+
+def visage(im):
+    """Visage principal (x, y, largeur) en pixels, ou None si aucun visage fiable n'est trouvé."""
+    try:
+        import cv2
+        import numpy as np
+    except ImportError:
+        return None
+    w, h = im.size
+    k = min(1.0, 1000 / max(w, h))
+    gris = cv2.createCLAHE(2.0, (8, 8)).apply(np.array(im.convert('L').resize((round(w * k), round(h * k)))))
+    mini = int(0.12 * min(gris.shape))
+    for modele in ('haarcascade_frontalface_alt2.xml', 'haarcascade_frontalface_default.xml'):
+        detecteur = cv2.CascadeClassifier(cv2.data.haarcascades + modele)
+        boites, _, poids = detecteur.detectMultiScale3(gris, 1.05, 5, minSize=(mini, mini), outputRejectLevels=True)
+        retenus = [(float(p), x, y, l) for (x, y, l, _), p in zip(boites, np.ravel(poids))
+                   if y + l / 2 < 0.75 * gris.shape[0] and l < 0.8 * min(gris.shape)]
+        if retenus:
+            _, x, y, l = max(retenus)
+            return x / k, y / k, l / k
+    return None
+
+
+def etendre(im, gauche, haut, cote):
+    """Découpe le carré demandé ; s'il déborde de la photo, prolonge le fond (bords flous)."""
+    import cv2
+    import numpy as np
+    w, h = im.size
+    d = [max(0, round(-haut)), max(0, round(haut + cote - h)), max(0, round(-gauche)), max(0, round(gauche + cote - w))]
+    if any(d):
+        a = np.array(im)
+        grand = cv2.copyMakeBorder(a, *d, cv2.BORDER_REPLICATE).astype(np.float32)
+        flou = cv2.GaussianBlur(grand, (0, 0), max(d) / 2 + 2)
+        masque = np.zeros(grand.shape[:2], np.float32)
+        masque[d[0]:d[0] + h, d[2]:d[2] + w] = 1
+        masque = cv2.GaussianBlur(masque, (0, 0), 6)[..., None]
+        im = Image.fromarray(np.clip(masque * grand + (1 - masque) * flou, 0, 255).astype(np.uint8))
+        gauche, haut = gauche + d[2], haut + d[0]
+    return im.crop((round(gauche), round(haut), round(gauche + cote), round(haut + cote)))
+
+
 def recadrer(donnees_image, destination):
-    """Recadrage carré centré, légèrement remonté vers le visage, 600 px."""
+    """Photo carrée de 600 px. Le visage est détecté puis cadré à la même taille pour tout le monde ;
+    sans visage détecté, recadrage carré centré, légèrement remonté. Renvoie la part du visage, ou None."""
     im = ImageOps.exif_transpose(Image.open(io.BytesIO(donnees_image))).convert('RGB')
     w, h = im.size
-    cote = min(w, h)
-    gauche = (w - cote) // 2
-    haut = int((h - cote) * 0.12) if h > w else 0
-    im = im.crop((gauche, haut, gauche + cote, haut + cote)).resize((TAILLE_PHOTO, TAILLE_PHOTO), Image.LANCZOS)
+    v = visage(im)
+    if v:
+        x, y, l = v
+        cx, cy = x + l / 2, y + l / 2
+        cote = l / PROPORTION_VISAGE
+        while cote > l * 1.4:
+            gauche, haut = cx - cote / 2, cy - HAUTEUR_VISAGE * cote
+            debord = max(-gauche, -haut, gauche + cote - w, haut + cote - h, 0)
+            if debord <= FOND_MAX * cote:
+                break
+            cote *= 0.97
+        im = etendre(im, cx - cote / 2, cy - HAUTEUR_VISAGE * cote, cote)
+        part = l / cote
+    else:
+        cote = min(w, h)
+        gauche = (w - cote) // 2
+        haut = int((h - cote) * 0.12) if h > w else 0
+        im = im.crop((gauche, haut, gauche + cote, haut + cote))
+        part = None
+    im = im.resize((TAILLE_PHOTO, TAILLE_PHOTO), Image.LANCZOS)
     im.save(destination, 'JPEG', quality=86, optimize=True)
+    return part
 
 
 def telecharger(url):
@@ -155,8 +218,11 @@ def personnes(slug, dossier_photos):
             cible = dossier_photos / f"{p['id']}.jpg"
             try:
                 brut = Path(p['source_photo']).read_bytes() if not p['source_photo'].startswith('http') else telecharger(p['source_photo'])
-                recadrer(brut, cible)
+                part = recadrer(brut, cible)
                 p['photo'] = cible.name
+                print(f"  photo de {p['prenom']} : " + (f"visage cadré à {part:.0%}" if part else "visage non détecté, recadrage standard"))
+                if part and part > PROPORTION_VISAGE * 1.15:
+                    print(f"::warning::Photo de {p['prenom']} trop serrée (visage à {part:.0%}) : en demander une prise de plus loin.")
             except Exception as ex:  # une photo illisible ne bloque pas la publication
                 print(f"  photo ignorée pour {p['prenom']} : {ex}")
     liste.sort(key=lambda p: (p['role'] != 'rs', p['ordre'], p['prenom']))
