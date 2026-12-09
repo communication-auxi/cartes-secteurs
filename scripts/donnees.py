@@ -98,7 +98,9 @@ def proprietes(page):
 # ------------------------------------------------------------------ photos
 PROPORTION_VISAGE = 0.46   # largeur du visage / côté de la photo : le même cadrage pour toutes les interlocutrices
 HAUTEUR_VISAGE = 0.45      # centre du visage placé à 45 % du haut de la photo
-FOND_MAX = 0.10            # fond ajouté au plus sur 10 % du côté quand la photo manque de marge ; au-delà, on resserre
+REMONTEE_MAX = 0.10        # manque de marge en bas : le cadre remonte (visage un peu plus bas) plutôt que d'inventer du fond
+FOND_MAX = 0.10            # fond prolongé au plus sur 10 % du côté, en haut et sur les côtés, seulement si ce bord est un fond uni
+FOND_UNI = 12              # écart type maximal (niveaux de gris) d'un bord pour le considérer comme un fond uni (mur)
 
 
 def visage(im):
@@ -123,8 +125,38 @@ def visage(im):
     return None
 
 
+def bords_unis(im):
+    """Bords de la photo qui sont un fond uni (mur) et peuvent donc être prolongés sans artefact."""
+    import numpy as np
+    a = np.asarray(im.convert('L'), dtype=np.float32)
+    h, w = a.shape
+    k = max(8, int(0.025 * min(w, h)))
+    return {'haut': a[:k].std() < FOND_UNI, 'gauche': a[:, :k].std() < FOND_UNI, 'droite': a[:, -k:].std() < FOND_UNI}
+
+
+def cadre(w, h, x, y, l, unis):
+    """Carré (gauche, haut, côté) qui donne au visage la taille voulue, sans inventer de fond ailleurs que sur un mur uni."""
+    cx, cy = x + l / 2, y + l / 2
+    cote = l / PROPORTION_VISAGE
+    while True:
+        gauche, haut = cx - cote / 2, cy - HAUTEUR_VISAGE * cote
+        manque_bas = haut + cote - h
+        if manque_bas > 0:  # jamais de fond inventé en bas : le cadre remonte
+            haut -= min(manque_bas, REMONTEE_MAX * cote, max(haut, 0))
+        permis = {c: FOND_MAX * cote if unis[c] else 0 for c in unis}
+        if (haut + cote <= h + 0.5 and -haut <= permis['haut'] and -gauche <= permis['gauche']
+                and gauche + cote - w <= permis['droite']):
+            return gauche, haut, cote
+        if cote * 0.98 < l * 1.15:
+            break
+        cote *= 0.98
+    # dernier recours (photo très serrée) : le carré reste entièrement dans la photo
+    cote = min(cote, w, h)
+    return min(max(cx - cote / 2, 0), w - cote), min(max(cy - HAUTEUR_VISAGE * cote, 0), h - cote), cote
+
+
 def etendre(im, gauche, haut, cote):
-    """Découpe le carré demandé ; s'il déborde de la photo, prolonge le fond (bords flous)."""
+    """Découpe le carré demandé ; s'il déborde un peu sur un mur uni, prolonge ce mur."""
     import cv2
     import numpy as np
     w, h = im.size
@@ -135,7 +167,7 @@ def etendre(im, gauche, haut, cote):
         flou = cv2.GaussianBlur(grand, (0, 0), max(d) / 2 + 2)
         masque = np.zeros(grand.shape[:2], np.float32)
         masque[d[0]:d[0] + h, d[2]:d[2] + w] = 1
-        masque = cv2.GaussianBlur(masque, (0, 0), 6)[..., None]
+        masque = cv2.GaussianBlur(masque, (0, 0), 4)[..., None]
         im = Image.fromarray(np.clip(masque * grand + (1 - masque) * flou, 0, 255).astype(np.uint8))
         gauche, haut = gauche + d[2], haut + d[0]
     return im.crop((round(gauche), round(haut), round(gauche + cote), round(haut + cote)))
@@ -148,17 +180,9 @@ def recadrer(donnees_image, destination):
     w, h = im.size
     v = visage(im)
     if v:
-        x, y, l = v
-        cx, cy = x + l / 2, y + l / 2
-        cote = l / PROPORTION_VISAGE
-        while cote > l * 1.4:
-            gauche, haut = cx - cote / 2, cy - HAUTEUR_VISAGE * cote
-            debord = max(-gauche, -haut, gauche + cote - w, haut + cote - h, 0)
-            if debord <= FOND_MAX * cote:
-                break
-            cote *= 0.97
-        im = etendre(im, cx - cote / 2, cy - HAUTEUR_VISAGE * cote, cote)
-        part = l / cote
+        gauche, haut, cote = cadre(w, h, *v, bords_unis(im))
+        im = etendre(im, gauche, haut, cote)
+        part = v[2] / cote
     else:
         cote = min(w, h)
         gauche = (w - cote) // 2
