@@ -1,0 +1,14 @@
+{
+  "_lisez_moi": "Règles du script de garde (garde.py). Décision « deny » : l'action est refusée ; « ask » : la personne doit confirmer. Pour changer une règle, modifier ce fichier. Une adresse « @domaine » autorise les adresses génériques de ce domaine (sans point avant l'arobase, par exemple ussel@auxilife.fr).",
+  "donnees_personnelles": {
+    "fichiers": ["*"],
+    "exclus": ["scripts/donnees.py"],
+    "autorises": ["@auxilife.fr", "05 19 98 03 30", "05 55 74 20 83", "07 78 95 40 30", "0 800 20 60 10"],
+    "raison": "ce dépôt est public : prénoms, coordonnées personnelles et photos restent dans la base Notion « Interlocutrices des cartes ». S'il s'agit du numéro ou de l'adresse d'une agence, l'ajouter à la liste « autorises » de .claude/vigilance/regles.json."
+  },
+  "fichiers_interdits_envoi": {
+    "motifs": ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.heic", "*.gif", "*.JPG", "*.JPEG", "*.PNG", "*.HEIC"],
+    "sauf": ["modeles/brand/*"],
+    "raison": "dépôt public : aucune photo de personne. Les photos restent dans Notion ; seuls les logos de modeles/brand/ sont admis."
+  }
+}

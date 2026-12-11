@@ -1,0 +1,21 @@
+# Vigilance : ce dépôt est public. À chaque envoi, vérifie qu'aucune donnée
+# personnelle (e-mail nominatif, téléphone hors agences, photo) ni aucune clé n'y
+# est entrée. Règles : .claude/vigilance/regles.json. En cas de problème,
+# l'exécution échoue et GitHub envoie un e-mail au compte du dépôt.
+name: Vigilance · données personnelles
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  controle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aucune donnée personnelle ni clé dans le dépôt public
+        run: python3 .claude/vigilance/garde.py --depot
