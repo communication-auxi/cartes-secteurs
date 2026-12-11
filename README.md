@@ -28,6 +28,7 @@ Une photo n'est publiée que si la case **« Autorisation photo signée »** est
 | Signature, site web, adresse de publication | `site.json` |
 | Modèle de la page web | `modeles/page.html` |
 | Mise en page du PDF | `scripts/construire.py` |
+| Points de vigilance rappelés par Claude pendant les séances | `VIGILANCE.md`, transmis au début de chaque séance par le script d'ouverture `.claude/settings.json` |
 
 ## Réglages faits une seule fois
 
